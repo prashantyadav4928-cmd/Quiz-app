@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Bilingual Quiz Pro</title>
+  <style>
+    :root {
+      --bg: #f3f4f9;
+      --card: #ffffff;
+      --soft: #f8f9fd;
+      --muted: #eceef6;
+      --text: #0f172a;
+      --text2: #475569;
+      --text3: #64748b;
+      --border: #e2e8f0;
+      --border2: #cbd5e1;
+      --pri: #5b46e5;
+      --pri2: #725bff;
+      --pri-soft: #eeecfe;
+      --pri-text: #4c1d95;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-bd: #6ee7b7;
+      --err: #dc2626;
+      --err-soft: #fef2f2;
+      --err-bd: #fca5a5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-bd: #fcd34d;
+      --sh: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --sh-lg: 0 18px 44px rgba(15, 23, 42, 0.24);
+      --rad: 16px;
+      --rad-sm: 11px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, "Noto Sans Devanagari", sans-serif;
+    }
+    html.dark {
+      --bg: #070a12;
+      --card: #121826;
+      --soft: #182032;
+      --muted: #202940;
+      --text: #f1f5f9;
+      --text2: #cbd5e1;
+      --text3: #94a3b8;
+      --border: #24304a;
+      --border2: #344366;
+      --pri: #7c67ff;
+      --pri2: #6852f5;
+      --pri-soft: rgba(124, 103, 255, 0.18);
+      --pri-text: #c4b5fd;
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --ok-bd: rgba(16, 185, 129, 0.45);
+      --err: #f87171;
+      --err-soft: rgba(239, 68, 68, 0.16);
+      --err-bd: rgba(239, 68, 68, 0.45);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --warn-bd: rgba(245, 158, 11, 0.45);
+      --sh: 0 2px 10px rgba(0, 0, 0, 0.45);
+      --sh-lg: 0 18px 44px rgba(0, 0, 0, 0.72);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: var(--font); font-size: 14.5px; line-height: 1.45;
+      min-height: 100vh; overflow-x: hidden;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    svg { display: block; flex-shrink: 0; }
+    .hidden { display: none !important; }
+    .trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tabnum { font-variant-numeric: tabular-nums; }
+
+    /* Shell */
+    .shell { width: 100%; max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+    .hdr {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      box-shadow: var(--sh); padding: 9px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--pri), var(--pri2));
+      color: #fff; font-weight: 800; font-size: 17px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(91, 70, 229, 0.35);
+    }
+    .b-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .b-sub { font-size: 10.5px; color: var(--text3); margin-top: 1px; }
+    .hdr-r { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    .lang-pill {
+      display: inline-flex; background: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 2px;
+    }
+    .lang-pill button {
+      padding: 4px 8px; font-size: 11px; font-weight: 700; border-radius: 999px; color: var(--text2);
+    }
+    .lang-pill button.active { background: var(--pri); color: #fff; }
+
+    .ibtn {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--muted); border: 1px solid var(--border); color: var(--text2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ibtn.active { background: var(--pri-soft); color: var(--pri); border-color: var(--pri); }
+    .ico-sun { display: none; }
+    html.dark .ico-sun { display: block; }
+    html.dark .ico-moon { display: none; }
+
+    #app { flex: 1; padding: 14px 12px 86px; }
+
+    /* Bottom Nav */
+    .bnav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; z-index: 30;
+      background: var(--card); border-top: 1px solid var(--border);
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 5px);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
+    }
+    .nbtn {
+      position: relative; display: flex; flex-direction: column; align-items: center;
+      padding: 7px 2px 5px; font-size: 10.5px; font-weight: 700; color: var(--text3);
+    }
+    .nbtn svg { width: 19px; height: 19px; margin-bottom: 2px; }
+    .nbtn.active { color: var(--pri); }
+    .nbadge {
+      position: absolute; top: 3px; right: 14%; min-width: 15px; height: 15px;
+      padding: 0 4px; border-radius: 999px; font-size: 9.5px; font-weight: 800; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nbadge.warn { background: var(--warn); }
+    .nbadge.err { background: var(--err); }
+
+    /* Primitives */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--rad); padding: 14px; box-shadow: var(--sh);
+    }
+    .grad {
+      background: linear-gradient(135deg, #5b46e5, #6d5dfc 58%, #4c1d95);
+      color: #fff; border-radius: var(--rad); padding: 15px;
+      box-shadow: 0 6px 18px rgba(91, 70, 229, 0.28);
+    }
+    .st > * + * { margin-top: 10px; }
+    .st-lg > * + * { margin-top: 13px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .rb { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rw { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+    .sub { font-size: 12px; color: var(--text3); margin: 2px 0 0; }
+    .lbl {
+      display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--text3); margin-bottom: 5px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 13px; border-radius: var(--rad-sm); font-size: 13px; font-weight: 700; min-height: 38px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; min-height: 32px; border-radius: 9px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; min-height: 26px; border-radius: 8px; }
+    .btn-blk { width: 100%; }
+    .btn-pri { background: linear-gradient(135deg, var(--pri), var(--pri2)); color: #fff; }
+    .btn-soft { background: var(--pri-soft); color: var(--pri-text); }
+    .btn-out { background: var(--card); color: var(--text); border: 1px solid var(--border2); }
+    .btn-mut { background: var(--muted); color: var(--text2); }
+    .btn-wht { background: #fff; color: #4c1d95; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-err { background: var(--err); color: #fff; }
+    .btn-err-o { background: var(--err-soft); color: var(--err); border: 1px solid var(--err-bd); }
+
+    /* Badges */
+    .bdg {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      background: var(--muted); color: var(--text2);
+    }
+    .bdg-pri { background: var(--pri-soft); color: var(--pri-text); }
+    .bdg-ok { background: var(--ok-soft); color: var(--ok); }
+    .bdg-err { background: var(--err-soft); color: var(--err); }
+    .bdg-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-bd); }
+
+    /* Inputs */
+    .inp, .sel, .ta {
+      width: 100%; background: var(--soft); border: 1px solid var(--border2);
+      border-radius: 10px; padding: 9px 11px; font-size: 13.5px; color: var(--text); outline: none;
+    }
+    .sel, .sel option { background-color: var(--card); color: var(--text); font-size: 13.5px; }
+    .inp:focus, .sel:focus, .ta:focus { border-color: var(--pri); }
+    .ta { resize: vertical; line-height: 1.45; }
+
+    /* Segmented */
+    .seg {
+      display: grid; gap: 4px; background: var(--muted); padding: 4px;
+      border-radius: 13px; border: 1px solid var(--border);
+    }
+    .seg.c3 { grid-template-columns: repeat(3, 1fr); }
+    .seg button { padding: 7px 4px; border-radius: 9px; font-size: 12px; font-weight: 700; color: var(--text3); }
+    .seg button.active { background: var(--card); color: var(--pri); box-shadow: var(--sh); }
+
+    /* Breadcrumb & Item Cards */
+    .bc { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 12px; color: var(--text3); margin-bottom: 8px; }
+    .bc button { font-weight: 600; color: var(--text3); padding: 2px 3px; }
+    .bc button.active { color: var(--pri); font-weight: 800; }
+
+    .icard {
+      width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--rad); padding: 12px; box-shadow: var(--sh);
+    }
+    .icard:hover { border-color: var(--pri); }
+    .iico {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      background: var(--pri-soft); color: var(--pri);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* KPI & Progress */
+    .kpi { background: var(--soft); border: 1px solid var(--border); border-radius: 11px; padding: 9px 6px; text-align: center; }
+    .kpi-v { font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .kpi-l { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; margin-top: 2px; }
+    .pbar { height: 7px; background: var(--muted); border-radius: 999px; overflow: hidden; }
+    .pfill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--pri), var(--pri2)); }
+    .pfill.ok { background: var(--ok); }
+
+    /* Quiz Options */
+    .opt {
+      width: 100%; text-align: left; display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px; border-radius: 13px; border: 2px solid var(--border); background: var(--card);
+    }
+    .opt.sel-o { border-color: var(--pri); background: var(--pri-soft); }
+    .opt.ok-o { border-color: var(--ok); background: var(--ok-soft); }
+    .opt.err-o { border-color: var(--err); background: var(--err-soft); }
+    .okey {
+      width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; background: var(--muted); color: var(--text2);
+    }
+    .opt.sel-o .okey { background: var(--pri); color: #fff; }
+    .opt.ok-o .okey { background: var(--ok); color: #fff; }
+    .opt.err-o .okey { background: var(--err); color: #fff; }
+    .hi-line { display: block; margin-top: 2px; color: var(--text2); font-weight: 400; }
+
+    /* Switch & Mode Card */
+    .sw {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 11px; background: var(--soft); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .sw input { width: 17px; height: 17px; accent-color: var(--pri); }
+    .mcard {
+      text-align: left; padding: 12px; border-radius: 13px;
+      border: 2px solid var(--border); background: var(--soft); width: 100%;
+    }
+    .mcard.active { border-color: var(--pri); background: var(--pri-soft); }
+
+    details.exp { background: var(--soft); border: 1px solid var(--border); border-radius: 11px; padding: 9px 11px; font-size: 12.5px; }
+    details.exp summary { cursor: pointer; font-weight: 700; color: var(--pri); }
+    details.exp .eb { margin-top: 7px; color: var(--text2); line-height: 1.5; }
+
+    /* Modal & Toast */
+    .mbd {
+      position: fixed; inset: 0; z-index: 60; background: rgba(5, 7, 13, 0.62);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    @media (min-width: 520px) { .mbd { align-items: center; padding: 14px; } }
+    .msheet {
+      width: 100%; max-width: 480px; max-height: 90vh; background: var(--card);
+      border: 1px solid var(--border); border-radius: 20px 20px 0 0; box-shadow: var(--sh-lg);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media (min-width: 520px) { .msheet { border-radius: 20px; } }
+    .mhead { padding: 13px 15px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mbody { padding: 14px 15px; overflow-y: auto; flex: 1; }
+    .mfoot { padding: 11px 15px; border-top: 1px solid var(--border); display: flex; gap: 8px; background: var(--card); }
+
+    .twrap { position: fixed; top: 62px; left: 0; right: 0; z-index: 80; display: flex; justify-content: center; padding: 0 14px; pointer-events: none; }
+    .toast { padding: 9px 14px; border-radius: 11px; font-size: 12px; font-weight: 700; color: #fff; background: #0f172a; box-shadow: var(--sh); text-align: center; }
+    .toast.ok { background: var(--ok); }
+    .toast.err { background: var(--err); }
+
+    .pgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+    .pbtn { height: 38px; border-radius: 9px; font-size: 12px; font-weight: 800; background: var(--muted); color: var(--text2); border: 1px solid var(--border); }
+    .pbtn.ans { background: var(--pri); color: #fff; border-color: var(--pri); }
+    .pbtn.mrk { background: var(--warn); color: #1f1603; border-color: var(--warn); }
+    .pbtn.cur { outline: 2px solid var(--pri); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <!-- Global Error Guard (runs first so any crash renders a recovery card) -->
+  <script>
+    window.onerror = function (msg, src, line) {
+      var el = document.getElementById('app');
+      if (el) {
+        el.innerHTML =
+          '<div class="card st" style="border-color:var(--err);background:var(--err-soft);">' +
+          '<div style="font-weight:800;color:var(--err);">App Recovery Mode</div>' +
+          '<div style="font-size:12px;font-family:monospace;word-break:break-word;">' +
+          String(msg || 'Unexpected error') + (line ? ' (Line ' + line + ')' : '') + '</div>' +
+          '<button type="button" class="btn btn-err btn-blk" onclick="try{localStorage.removeItem(\'bilingual_quiz_pro_v5\');localStorage.removeItem(\'bilingual_quiz_pro_v4\');}catch(e){}location.reload();">Reset Storage &amp; Reload</button>' +
+          '</div>';
+      }
+      return false;
+    };
+  </script>
+
+  <div class="shell">
+    <!-- Top Sticky Header -->
+    <header class="hdr">
+      <div class="brand">
+        <div class="logo">Q</div>
+        <div style="min-width:0;">
+          <div class="b-title trunc">Bilingual Quiz Pro</div>
+          <div class="b-sub trunc">Offline • Custom Sets</div>
+        </div>
+      </div>
+      <div class="hdr-r">
+        <div class="lang-pill" role="group" aria-label="Language">
+          <button type="button" id="l-en" data-action="lang" data-id="en">EN</button>
+          <button type="button" id="l-hi" data-action="lang" data-id="hi">हिं</button>
+          <button type="button" id="l-both" class="active" data-action="lang" data-id="both">Both</button>
+        </div>
+        <button type="button" class="ibtn" data-action="theme" aria-label="Theme">
+          <svg class="ico-moon" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg class="ico-sun" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <button type="button" id="btn-set" class="ibtn" data-action="open-settings" aria-label="Settings">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main App Root -->
+    <main id="app"></main>
+
+    <!-- Fixed 5-Tab Bottom Navigation -->
+    <nav id="bnav" class="bnav">
+      <button type="button" id="n-folders" class="nbtn active" data-action="tab" data-id="folders">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+        <span>Folders</span>
+      </button>
+      <button type="button" id="n-quiz" class="nbtn" data-action="tab" data-id="quiz">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        <span>Quiz</span>
+      </button>
+      <button type="button" id="n-doubts" class="nbtn" data-action="tab" data-id="doubts">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+        <span>Doubts</span>
+        <span id="bdg-d" class="nbadge warn hidden"></span>
+      </button>
+      <button type="button" id="n-add" class="nbtn" data-action="tab" data-id="add">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
+        <span>Add / AI</span>
+      </button>
+      <button type="button" id="n-analytics" class="nbtn" data-action="tab" data-id="analytics">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-5m5 5V7m5 9v-8"/></svg>
+        <span>Analytics</span>
+        <span id="bdg-w" class="nbadge err hidden"></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal & Toast Roots -->
+  <div id="modal" class="mbd hidden"></div>
+  <div id="toast" class="twrap"></div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="f-bulk" accept=".json,application/json,text/plain,.txt" class="hidden" />
+  <input type="file" id="f-bkp" accept=".json,application/json,text/plain,.txt" class="hidden" />
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ===== INLINE ICONS ===== */
+    var ICO = {
+      folder: '<svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>',
+      file: '<svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
+      chev: '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>',
+      close: '<svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>',
+      bm: '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>',
+      bmF: '<svg width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>',
+      trash: '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/></svg>',
+      grid: '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>'
+    };
+
+    /* ===== SAFE STORAGE ===== */
+    var KEY = 'bilingual_quiz_pro_v5';
+    var FALLBACK_KEYS = ['bilingual_quiz_pro_v6', 'bilingual_quiz_pro_v4'];
+    var mem = {};
+    function sGet(k) {
+      try { if (window.localStorage) { var v = window.localStorage.getItem(k); if (v !== null) return v; } } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+    }
+    function sSet(k, v) {
+      mem[k] = v;
+      try { if (window.localStorage) window.localStorage.setItem(k, v); } catch (e) {}
+    }
+    function sDel(k) {
+      delete mem[k];
+      try { if (window.localStorage) window.localStorage.removeItem(k); } catch (e) {}
+    }
+
+    /* ===== DEFAULT DATA ===== */
+    function defaultState() {
+      return {
+        folders: [
+          { id: 'f_gs', name: 'GS', name_hi: 'सामान्य अध्ययन', parentId: null, isFolder: true },
+          { id: 'f_pyq', name: 'PYQ', name_hi: 'पिछले वर्ष के प्रश्न', parentId: 'f_gs', isFolder: true },
+          { id: 'f_hist', name: 'History', name_hi: 'इतिहास', parentId: 'f_pyq', isFolder: true },
+          { id: 't_anc', name: 'Ancient History', name_hi: 'प्राचीन इतिहास', parentId: 'f_hist', isFolder: false },
+          { id: 't_med', name: 'Medieval History', name_hi: 'मध्यकालीन इतिहास', parentId: 'f_hist', isFolder: false },
+          { id: 't_mod', name: 'Modern History & Freedom Movement', name_hi: 'आधुनिक इतिहास एवं स्वतंत्रता आन्दोलन', parentId: 'f_hist', isFolder: false },
+          { id: 't_cul', name: 'Indian Culture', name_hi: 'भारतीय संस्कृति', parentId: 'f_hist', isFolder: false },
+          { id: 'f_comp', name: 'Computer', name_hi: 'कम्प्यूटर', parentId: null, isFolder: true },
+          { id: 'f_cbas', name: 'Basics', name_hi: 'आधारभूत', parentId: 'f_comp', isFolder: true },
+          { id: 't_cfun', name: 'Computer Fundamentals', name_hi: 'कम्प्यूटर के मूल सिद्धांत', parentId: 'f_cbas', isFolder: false }
+        ],
+        sets: [
+          { id: 'set_sample_1', folderId: 't_cfun', name: 'Computer Fundamentals 1 (4Q)', questionIds: ['sq1', 'sq2', 'sq3', 'sq4'], createdAt: Date.now() }
+        ],
+        questions: [
+          {
+            id: 'sq1', folderId: 't_cfun', isSample: true, year: 'UPP Computer Operator 2024',
+            q_en: 'Which component is known as the "Brain of the Computer"?',
+            q_hi: 'किस घटक को "कम्प्यूटर का मस्तिष्क" कहा जाता है?',
+            options_en: ['RAM', 'CPU (Central Processing Unit)', 'Hard Disk', 'Monitor'],
+            options_hi: ['रैम (RAM)', 'सीपीयू (सेंट्रल प्रोसेसिंग यूनिट)', 'हार्ड डिस्क', 'मॉनिटर'],
+            answer: 1,
+            explanation_en: 'The CPU executes instructions and controls all operations, so it is called the Brain of the Computer.',
+            explanation_hi: 'सीपीयू निर्देशों को निष्पादित करता है और सभी कार्यों को नियंत्रित करता है, इसलिए इसे कम्प्यूटर का मस्तिष्क कहा जाता है।'
+          },
+          {
+            id: 'sq2', folderId: 't_cfun', isSample: true, year: 'UPSI 2021 Shift-II',
+            q_en: 'Which of the following is a volatile memory?',
+            q_hi: 'निम्नलिखित में से कौन-सी एक अस्थायी (वोलाटाइल) मेमोरी है?',
+            options_en: ['ROM', 'RAM', 'SSD', 'Pen Drive'],
+            options_hi: ['रोम (ROM)', 'रैम (RAM)', 'एसएसडी (SSD)', 'पेन ड्राइव'],
+            answer: 1,
+            explanation_en: 'RAM (Random Access Memory) is volatile because its data is lost when power is switched off.',
+            explanation_hi: 'रैम (RAM) वोलाटाइल मेमोरी है क्योंकि बिजली बंद होने पर इसका डेटा मिट जाता है।'
+          },
+          {
+            id: 'sq3', folderId: 't_cfun', isSample: true, year: 'UPP Constable 2024',
+            q_en: 'What does HTTP stand for?',
+            q_hi: 'HTTP का पूर्ण रूप क्या है?',
+            options_en: ['HyperText Transfer Protocol', 'High Transmission Text Program', 'Hyperlink Tracking Tool Protocol', 'Host Transfer Terminal Process'],
+            options_hi: ['हाइपरटेक्स्ट ट्रांसफर प्रोटोकॉल', 'हाई ट्रांसमिशन टेक्स्ट प्रोग्राम', 'हाइपरलिंक ट्रैकिंग टूल प्रोटोकॉल', 'होस्ट ट्रांसफर टर्मिनल प्रोसेस'],
+            answer: 0,
+            explanation_en: 'HTTP stands for HyperText Transfer Protocol, the foundation of data communication on the Web.',
+            explanation_hi: 'HTTP का पूर्ण रूप हाइपरटेक्स्ट ट्रांसफर प्रोटोकॉल है, जो वर्ल्ड वाइड वेब पर डेटा संचार का आधार है।'
+          },
+          {
+            id: 'sq4', folderId: 't_cfun', isSample: true, year: 'UPP Computer Operator 2024',
+            q_en: 'In binary system, 1 Kilobyte (KB) equals how many bytes?',
+            q_hi: 'बाइनरी प्रणाली में 1 किलोबाइट (KB) कितने बाइट्स के बराबर होता है?',
+            options_en: ['1000 bytes', '1024 bytes', '512 bytes', '2048 bytes'],
+            options_hi: ['1000 बाइट्स', '1024 बाइट्स', '512 बाइट्स', '2048 बाइट्स'],
+            answer: 1,
+            explanation_en: 'In binary memory measurement, 1 Kilobyte (KB) = 2^10 = 1024 bytes.',
+            explanation_hi: 'बाइनरी मेमोरी मापन में 1 किलोबाइट (KB) = 2^10 = 1024 बाइट्स होता है।'
+          }
+        ],
+        doubts: [],
+        wrongMap: {},
+        history: [],
+        settings: { theme: 'light', lang: 'both', autoClearWrong: true }
+      };
+    }
+
+    /* ===== FIELD NORMALIZATION ===== */
+    function getExp(o, lang) {
+      if (!o || typeof o !== 'object') return '';
+      if (lang === 'en') {
+        var e = o.explanation_en || o.exp_en || o.solution_en || o.desc_en || o.explanationEn || '';
+        if (!e && o.explanation) e = typeof o.explanation === 'object' ? (o.explanation.en || '') : String(o.explanation);
+        if (!e && o.exp) e = typeof o.exp === 'object' ? (o.exp.en || '') : String(o.exp);
+        if (!e && o.solution) e = typeof o.solution === 'object' ? (o.solution.en || '') : String(o.solution);
+        return String(e || '').trim();
+      }
+      var h = o.explanation_hi || o.exp_hi || o.solution_hi || o.desc_hi || o.explanationHi || '';
+      if (!h && o.explanation && typeof o.explanation === 'object') h = o.explanation.hi || '';
+      if (!h && o.exp && typeof o.exp === 'object') h = o.exp.hi || '';
+      if (!h && o.solution && typeof o.solution === 'object') h = o.solution.hi || '';
+      return String(h || '').trim();
+    }
+
+    function parseAns(v) {
+      if (typeof v === 'number' && v >= 0 && v <= 3) return Math.floor(v);
+      if (typeof v === 'string') {
+        var s = v.trim().toLowerCase().replace(/[().\s]/g, '');
+        if (s === '0' || s === 'a') return 0;
+        if (s === '1' || s === 'b') return 1;
+        if (s === '2' || s === 'c') return 2;
+        if (s === '3' || s === 'd' || s === '4') return 3;
+      }
+      return 0;
+    }
+
+    function normalizeState(raw) {
+      var def = defaultState();
+      if (!raw || typeof raw !== 'object') return def;
+
+      var rawFolders = Array.isArray(raw.folders) && raw.folders.length ? raw.folders
+        : (Array.isArray(raw.nodes) && raw.nodes.length ? raw.nodes : def.folders);
+
+      var folders = rawFolders.filter(function (f) { return f && f.id; }).map(function (f) {
+        return {
+          id: String(f.id),
+          name: String(f.name || f.nameEn || f.title || 'Untitled').trim(),
+          name_hi: String(f.name_hi || f.nameHi || '').trim(),
+          parentId: f.parentId || null,
+          isFolder: f.isFolder !== undefined ? !!f.isFolder : (String(f.type || 'folder').toLowerCase() === 'folder')
+        };
+      });
+
+      var fIds = {};
+      folders.forEach(function (f) { fIds[f.id] = true; });
+      folders.forEach(function (f) { if (f.parentId && !fIds[f.parentId]) f.parentId = null; });
+
+      var questions = (Array.isArray(raw.questions) ? raw.questions : def.questions)
+        .filter(function (q) { return q && q.id; })
+        .map(function (q) {
+          return {
+            id: String(q.id),
+            folderId: String(q.folderId || q.topicId || (folders[0] ? folders[0].id : 't_anc')),
+            isSample: !!q.isSample,
+            year: String(q.year || q.exam_year || q.exam || q.source || '').trim(),
+            q_en: String(q.q_en || q.question_en || q.q || q.question || '').trim(),
+            q_hi: String(q.q_hi || q.question_hi || '').trim(),
+            options_en: Array.isArray(q.options_en) ? q.options_en.map(String) : (Array.isArray(q.options) ? q.options.map(String) : ['', '', '', '']),
+            options_hi: Array.isArray(q.options_hi) ? q.options_hi.map(String) : ['', '', '', ''],
+            answer: parseAns(q.answer !== undefined ? q.answer : (q.ans !== undefined ? q.ans : q.correct)),
+            explanation_en: getExp(q, 'en'),
+            explanation_hi: getExp(q, 'hi')
+          };
+        });
+
+      var validQ = {};
+      questions.forEach(function (q) { validQ[q.id] = true; });
+
+      var rawSets = Array.isArray(raw.sets) ? raw.sets : [];
+      var assigned = {};
+      var sets = rawSets.filter(function (s) { return s && s.id; }).map(function (s) {
+        var qIds = Array.isArray(s.questionIds) ? s.questionIds.filter(function (id) { return !!validQ[id]; }) : [];
+        qIds.forEach(function (id) { assigned[id] = true; });
+        return {
+          id: String(s.id),
+          folderId: String(s.folderId || s.topicId || ''),
+          name: String(s.name || 'Quiz Set'),
+          questionIds: qIds,
+          createdAt: s.createdAt || Date.now()
+        };
+      }).filter(function (s) { return s.questionIds.length > 0; });
+
+      // Group any orphan questions into a set per folder
+      var orphans = {};
+      questions.forEach(function (q) {
+        if (!assigned[q.id]) {
+          if (!orphans[q.folderId]) orphans[q.folderId] = [];
+          orphans[q.folderId].push(q.id);
+        }
+      });
+      Object.keys(orphans).forEach(function (fid) {
+        var fn = folders.find(function (f) { return f.id === fid; });
+        sets.push({
+          id: 'set_m_' + Math.random().toString(36).slice(2, 7),
+          folderId: fid,
+          name: (fn ? fn.name : 'Quiz') + ' 1 (' + orphans[fid].length + 'Q)',
+          questionIds: orphans[fid],
+          createdAt: Date.now()
+        });
+      });
+
+      var wrongMap = {};
+      var rawW = raw.wrongMap || raw.wrongQuestions || {};
+      if (rawW && typeof rawW === 'object' && !Array.isArray(rawW)) {
+        Object.keys(rawW).forEach(function (k) {
+          var w = rawW[k];
+          if (w && validQ[k]) wrongMap[k] = { count: w.count || w.missedCount || 1, lastMissedAt: w.lastMissedAt || Date.now() };
+        });
+      }
+
+      var history = (Array.isArray(raw.history) ? raw.history : []).filter(function (h) { return h && h.id; }).map(function (h) {
+        var items = Array.isArray(h.items) ? h.items.map(function (it) {
+          return {
+            qId: it.qId || it.questionId || '',
+            folderId: it.folderId || it.subtopicId || '',
+            q_en: it.q_en || '', q_hi: it.q_hi || '',
+            options_en: Array.isArray(it.options_en) ? it.options_en : [],
+            options_hi: Array.isArray(it.options_hi) ? it.options_hi : [],
+            answer: it.answer !== undefined ? it.answer : (it.correctIndex || 0),
+            selected: it.selected !== undefined ? it.selected : (it.selectedIndex !== undefined ? it.selectedIndex : null),
+            year: it.year || '',
+            explanation_en: getExp(it, 'en'),
+            explanation_hi: getExp(it, 'hi')
+          };
+        }) : [];
+        return {
+          id: h.id, title: h.title || 'Quiz', folderId: h.folderId || h.sourceId || '',
+          setId: h.setId || '', mode: h.mode === 'exam' ? 'exam' : 'practice',
+          date: h.date || h.timestamp || Date.now(),
+          total: h.total || h.totalQs || items.length,
+          attempted: h.attempted || 0, correct: h.correct || 0, wrong: h.wrong || 0, skipped: h.skipped || 0,
+          score: h.score || 0, negMark: h.negMark || 0, timeTaken: h.timeTaken || h.durationSec || 0,
+          items: items
+        };
+      });
+
+      return {
+        folders: folders,
+        sets: sets,
+        questions: questions,
+        doubts: Array.isArray(raw.doubts) ? raw.doubts.filter(function (id) { return !!validQ[id]; }) : [],
+        wrongMap: wrongMap,
+        history: history,
+        settings: Object.assign({}, def.settings, raw.settings && typeof raw.settings === 'object' ? raw.settings : {})
+      };
+    }
+
+    function loadState() {
+      try {
+        var txt = sGet(KEY);
+        if (!txt) {
+          for (var i = 0; i < FALLBACK_KEYS.length; i++) {
+            var alt = sGet(FALLBACK_KEYS[i]);
+            if (alt) { txt = alt; break; }
+          }
+        }
+        return txt ? normalizeState(JSON.parse(txt)) : defaultState();
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    var state = loadState();
+    function save() {
+      sSet(KEY, JSON.stringify(state));
+      updateBadges();
+    }
+
+    /* ===== UI STATE ===== */
+    var ui = {
+      tab: 'folders',
+      curFolder: null,
+      addTab: 'bulk',
+      addTarget: state.folders.some(function (f) { return f.id === 't_anc'; }) ? 't_anc' : (state.folders[0] ? state.folders[0].id : ''),
+      setName: '',
+      bulkText: '',
+      bulkFile: '',
+      splitOn: false,
+      splitSize: 20,
+      prTopic: 'Ancient History',
+      prCount: 20,
+      anTab: 'progress',
+      wFilter: 'all',
+      dFilter: 'all',
+      qSource: 'all',
+      qCount: 20,
+      setSearch: '',
+      expSets: {},
+      quiz: null,
+      timer: null,
+      resultId: null,
+      mp: null,
+      reviewId: null,
+      pendingBkp: null,
+      confirmFn: null
+    };
+
+    /* ===== HELPERS ===== */
+    function esc(s) {
+      return String(s === null || s === undefined ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function uid(p) { return (p || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
+    function getF(id) { return state.folders.find(function (f) { return f.id === id; }) || null; }
+    function pathNodes(id) {
+      var res = [], cur = getF(id), g = 0;
+      while (cur && g < 20) { res.unshift(cur); cur = cur.parentId ? getF(cur.parentId) : null; g++; }
+      return res;
+    }
+    function pathStr(id) { return pathNodes(id).map(function (n) { return n.name; }).join(' > '); }
+    function orderedFolders() {
+      var out = [];
+      function walk(pid, depth) {
+        state.folders.forEach(function (f) {
+          if ((f.parentId || null) === pid) {
+            out.push({ f: f, depth: depth, path: pathStr(f.id) });
+            walk(f.id, depth + 1);
+          }
+        });
+      }
+      walk(null, 0);
+      return out;
+    }
+    function descIds(fid) {
+      if (!fid) return state.folders.map(function (f) { return f.id; });
+      var out = [fid], q = [fid];
+      while (q.length) {
+        var c = q.shift();
+        state.folders.forEach(function (f) { if (f.parentId === c) { out.push(f.id); q.push(f.id); } });
+      }
+      return out;
+    }
+    function qsInFolder(fid, deep) {
+      if (!deep) return state.questions.filter(function (q) { return q.folderId === fid; });
+      var map = {};
+      descIds(fid).forEach(function (id) { map[id] = true; });
+      return state.questions.filter(function (q) { return !!map[q.folderId]; });
+    }
+    function setsInFolder(fid) {
+      var qm = {}; state.questions.forEach(function (q) { qm[q.id] = q; });
+      return state.sets.filter(function (s) { return s.folderId === fid; }).map(function (s) {
+        return Object.assign({}, s, { qs: s.questionIds.map(function (id) { return qm[id]; }).filter(Boolean) });
+      }).filter(function (s) { return s.qs.length > 0; });
+    }
+    function shuffle(a) {
+      var r = a.slice();
+      for (var i = r.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = r[i]; r[i] = r[j]; r[j] = t;
+      }
+      return r;
+    }
+    function fmtT(sec) {
+      var s = Math.max(0, Math.floor(sec || 0));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+    function fmtD(ts) {
+      try { return new Date(ts).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+      catch (e) { return ''; }
+    }
+    function bi(en, hi) {
+      var e = esc(en || ''), h = esc(hi || ''), l = state.settings.lang;
+      if (l === 'en') return '<span>' + (e || h) + '</span>';
+      if (l === 'hi') return '<span>' + (h || e) + '</span>';
+      if (e && h && e !== h) return '<span>' + e + '</span><span class="hi-line">' + h + '</span>';
+      return '<span>' + (e || h) + '</span>';
+    }
+    function expBi(o) {
+      var e = getExp(o, 'en'), h = getExp(o, 'hi');
+      return (!e && !h) ? '<span style="color:var(--text3);">No explanation provided.</span>' : bi(e, h);
+    }
+
+    var tTimer = null;
+    function toast(msg, cls) {
+      var el = document.getElementById('toast');
+      if (!el) return;
+      el.innerHTML = '<div class="toast ' + (cls || '') + '">' + esc(msg) + '</div>';
+      clearTimeout(tTimer);
+      tTimer = setTimeout(function () { if (el) el.innerHTML = ''; }, 2500);
+    }
+    function copyTxt(txt, msg) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast(msg || 'Copied!', 'ok');
+      } catch (e) { toast('Copy blocked. Select manually.', 'err'); }
+    }
+
+    /* ===== HEADER & NAV ===== */
+    function syncChrome() {
+      document.documentElement.classList.toggle('dark', state.settings.theme === 'dark');
+      ['en', 'hi', 'both'].forEach(function (l) {
+        var b = document.getElementById('l-' + l);
+        if (b) b.classList.toggle('active', state.settings.lang === l);
+      });
+      var nav = document.getElementById('bnav');
+      if (nav) nav.classList.toggle('hidden', !!ui.quiz);
+      ['folders', 'quiz', 'doubts', 'add', 'analytics'].forEach(function (t) {
+        var n = document.getElementById('n-' + t);
+        if (n) n.classList.toggle('active', !ui.quiz && ui.tab === t);
+      });
+      updateBadges();
+    }
+    function updateBadges() {
+      var bd = document.getElementById('bdg-d');
+      if (bd) { bd.textContent = state.doubts.length > 99 ? '99+' : String(state.doubts.length); bd.classList.toggle('hidden', !state.doubts.length); }
+      var wc = Object.keys(state.wrongMap).length;
+      var bw = document.getElementById('bdg-w');
+      if (bw) { bw.textContent = wc > 99 ? '99+' : String(wc); bw.classList.toggle('hidden', !wc); }
+    }
+
+    function render() {
+      syncChrome();
+      var app = document.getElementById('app');
+      if (!app) return;
+      if (ui.quiz) { app.innerHTML = viewActiveQuiz(); return; }
+      if (ui.resultId) { app.innerHTML = viewResult(ui.resultId); return; }
+      if (ui.tab === 'folders') app.innerHTML = viewFolders();
+      else if (ui.tab === 'quiz') app.innerHTML = viewQuizTab();
+      else if (ui.tab === 'doubts') app.innerHTML = viewDoubts();
+      else if (ui.tab === 'add') { app.innerHTML = viewAdd(); if (ui.addTab === 'bulk') updateBulkPreview(); }
+      else if (ui.tab === 'analytics') app.innerHTML = viewAnalytics();
+    }
+
+    /* ===== 1. FOLDERS VIEW ===== */
+    function viewFolders() {
+      var cur = ui.curFolder ? getF(ui.curFolder) : null;
+      var bc = '<div class="bc"><button type="button" class="' + (!cur ? 'active' : '') + '" data-action="go-f" data-id="">Folders</button>';
+      if (cur) {
+        var pn = pathNodes(cur.id);
+        pn.forEach(function (p, i) {
+          bc += '<span>›</span><button type="button" class="' + (i === pn.length - 1 ? 'active' : '') + '" data-action="go-f" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>';
+        });
+      }
+      bc += '</div>';
+
+      var pid = cur ? cur.id : null;
+      var kids = state.folders.filter(function (f) { return (f.parentId || null) === pid; });
+      var sets = cur ? setsInFolder(cur.id) : [];
+      var allQs = cur ? qsInFolder(cur.id, true) : [];
+
+      var h = bc + '<div class="rb" style="margin-bottom:12px;"><div style="min-width:0;">' +
+        '<h2 class="h2 trunc">' + (cur ? esc(cur.name) : 'Your Library') + '</h2>' +
+        (cur && cur.name_hi ? '<p class="sub trunc">' + esc(cur.name_hi) + '</p>' : '') + '</div>' +
+        '<div class="row" style="flex-shrink:0;">' +
+        '<button type="button" class="btn btn-out btn-sm" data-action="new-node" data-id="folder">+ Folder</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-action="new-node" data-id="topic">+ Sub-topic</button>' +
+        '</div></div>';
+
+      if (cur && allQs.length) {
+        h += '<div class="grad rb" style="margin-bottom:12px;">' +
+          '<div><div style="font-size:10px;font-weight:800;opacity:0.85;">COMBINED QUIZ</div>' +
+          '<div style="font-size:16px;font-weight:800;">All Questions (' + allQs.length + 'Q)</div></div>' +
+          '<button type="button" class="btn btn-wht btn-sm" data-action="start-f" data-id="' + esc(cur.id) + '">Start All</button></div>';
+      }
+
+      if (sets.length) {
+        h += '<div class="st" style="margin-bottom:12px;">' + sets.map(function (s) {
+          var best = state.history.filter(function (x) { return x.setId === s.id; }).sort(function (a, b) { return (b.correct / Math.max(1, b.attempted)) - (a.correct / Math.max(1, a.attempted)); })[0];
+          var acc = best && best.attempted ? Math.round((best.correct / best.attempted) * 100) : null;
+          return '<div class="card">' +
+            '<div style="font-weight:800;font-size:14.5px;">' + esc(s.name) + '</div>' +
+            '<div class="rw" style="margin:6px 0 10px;"><span class="bdg">' + s.qs.length + ' Qs</span>' +
+            (acc !== null ? '<span class="bdg bdg-ok">Best: ' + acc + '%</span>' : '<span class="bdg">Not Attempted</span>') + '</div>' +
+            '<button type="button" class="btn btn-pri btn-blk" data-action="start-set" data-id="' + esc(s.id) + '">Start Quiz</button></div>';
+        }).join('') + '</div>';
+      }
+
+      if (kids.length) {
+        h += '<div class="st">' + kids.map(function (ch) {
+          var qCnt = qsInFolder(ch.id, true).length;
+          var sCnt = setsInFolder(ch.id).length;
+          var cCnt = state.folders.filter(function (x) { return x.parentId === ch.id; }).length;
+          var meta = ch.isFolder ? (cCnt + ' items • ' + qCnt + ' Qs' + (sCnt ? ' • ' + sCnt + ' Sets' : '')) : (qCnt + ' Qs • ' + sCnt + ' Set' + (sCnt === 1 ? '' : 's'));
+          return '<button type="button" class="icard" data-action="go-f" data-id="' + esc(ch.id) + '">' +
+            '<div class="row" style="min-width:0;flex:1;"><div class="iico">' + (ch.isFolder ? ICO.folder : ICO.file) + '</div>' +
+            '<div style="min-width:0;"><div style="font-weight:700;font-size:14.5px;" class="trunc">' + esc(ch.name) + '</div>' +
+            (ch.name_hi ? '<div class="sub trunc">' + esc(ch.name_hi) + '</div>' : '') +
+            '<div style="font-size:11px;color:var(--text3);margin-top:2px;font-weight:600;">' + meta + '</div></div></div>' +
+            '<span style="color:var(--text3);">' + ICO.chev + '</span></button>';
+        }).join('') + '</div>';
+      } else if (!sets.length) {
+        h += '<div class="card" style="text-align:center;padding:28px 14px;"><div style="font-weight:700;">Empty folder</div><div class="sub">Add questions from the Add / AI tab or create a sub-folder.</div></div>';
+      }
+      return h;
+    }
+
+    /* ===== 2. ADD / AI VIEW ===== */
+    function masterPrompt(t, c) {
+      return 'Generate ' + c + ' bilingual MCQs on "' + t + '" as a STRICT JSON array.\n' +
+        'Each object MUST have:\n' +
+        '"q_en", "q_hi", "options_en" (4 strings), "options_hi" (4 strings), "answer" (0-3), "year" (exam & year), "explanation_en", "explanation_hi".\n' +
+        'Return ONLY the valid JSON array.';
+    }
+
+    function viewAdd() {
+      var ord = orderedFolders();
+      if (ord.length && !ord.some(function (o) { return o.f.id === ui.addTarget; })) ui.addTarget = ord[0].f.id;
+
+      var selOpts = ord.map(function (o) {
+        var ic = o.f.isFolder ? '📁 ' : '📄 ';
+        return '<option value="' + esc(o.f.id) + '" ' + (ui.addTarget === o.f.id ? 'selected' : '') + '>' + ic + esc(o.path) + ' (' + qsInFolder(o.f.id, false).length + ' Qs)</option>';
+      }).join('');
+
+      var targetCard = '<div class="card st"><label class="lbl" style="margin:0;">Target Folder / Topic</label>' +
+        '<div class="row"><select id="add-tgt" class="sel" style="flex:1;min-width:0;">' + selOpts + '</select>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-action="add-new-tgt">+ New</button></div>' +
+        '<button type="button" class="btn btn-out btn-xs btn-blk" data-action="browse-tgt">Browse Target (' + ord.length + ')</button></div>';
+
+      var body = '';
+      if (ui.addTab === 'bulk') {
+        body = '<div class="card st">' +
+          '<div><label class="lbl">Quiz / Set Name (Optional)</label>' +
+          '<input id="b-name" class="inp" placeholder="Auto-names e.g. Ancient History 1 (20Q)" value="' + esc(ui.setName) + '" /></div>' +
+          '<div><button type="button" class="btn btn-out btn-blk" data-action="pick-bulk-file">Upload .json File</button>' +
+          (ui.bulkFile ? '<div style="font-size:11px;color:var(--pri);font-weight:700;margin-top:4px;">Loaded: ' + esc(ui.bulkFile) + '</div>' : '') + '</div>' +
+          '<textarea id="b-txt" class="ta" rows="7" style="font-family:monospace;font-size:12px;" placeholder="Paste JSON array here...">' + esc(ui.bulkText) + '</textarea>' +
+          '<div id="b-prev" class="bdg" style="justify-content:center;padding:6px 10px;display:none;"></div>' +
+          '<label class="sw"><span>Split into fixed-size sets</span><input id="b-split" type="checkbox" ' + (ui.splitOn ? 'checked' : '') + ' /></label>' +
+          (ui.splitOn ? '<div class="rb"><span style="font-size:12px;font-weight:700;">Questions per set</span><input id="b-size" type="number" class="inp" style="width:85px;text-align:center;" min="1" max="500" value="' + ui.splitSize + '" /></div>' : '') +
+          '<button type="button" id="b-go" class="btn btn-pri btn-blk" data-action="do-import">Import Questions</button></div>';
+      } else if (ui.addTab === 'prompt') {
+        var mp = masterPrompt(ui.prTopic, ui.prCount);
+        body = '<div class="card st"><div class="g2">' +
+          '<div><label class="lbl">Topic</label><input id="p-top" class="inp" value="' + esc(ui.prTopic) + '" /></div>' +
+          '<div><label class="lbl">Count</label><input id="p-cnt" class="inp" type="number" min="1" max="200" value="' + ui.prCount + '" /></div></div>' +
+          '<pre id="p-out" style="margin:0;white-space:pre-wrap;font-size:11.5px;background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:10px;color:var(--text2);font-family:monospace;">' + esc(mp) + '</pre>' +
+          '<button type="button" class="btn btn-pri btn-blk" data-action="copy-pr">Copy Master Prompt</button></div>';
+      } else {
+        var oInputs = [0, 1, 2, 3].map(function (i) {
+          var ch = String.fromCharCode(65 + i);
+          return '<input id="sq-e' + i + '" class="inp" required placeholder="Option ' + ch + ' (EN)" />' +
+                 '<input id="sq-h' + i + '" class="inp" placeholder="विकल्प ' + ch + ' (HI)" />';
+        }).join('');
+        body = '<form id="sq-form" class="card st">' +
+          '<input id="sq-yr" class="inp" placeholder="Exam Year (e.g. UPSI 2021 Shift-I)" />' +
+          '<textarea id="sq-qe" class="ta" rows="2" required placeholder="Question (English)"></textarea>' +
+          '<textarea id="sq-qh" class="ta" rows="2" placeholder="प्रश्न (हिन्दी)"></textarea>' +
+          '<div class="g2">' + oInputs + '</div>' +
+          '<select id="sq-ans" class="sel"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option></select>' +
+          '<textarea id="sq-ee" class="ta" rows="2" placeholder="Explanation (English)"></textarea>' +
+          '<textarea id="sq-eh" class="ta" rows="2" placeholder="व्याख्या (हिन्दी)"></textarea>' +
+          '<button type="submit" class="btn btn-pri btn-blk">Save Question</button></form>';
+      }
+
+      return '<div class="st-lg">' +
+        '<div><h2 class="h2">Add / AI Import</h2><p class="sub">Exact-count sets: 20 Qs = 1 set of 20, 80 Qs = 1 set of 80.</p></div>' +
+        targetCard +
+        '<div class="seg c3">' +
+        '<button type="button" class="' + (ui.addTab === 'bulk' ? 'active' : '') + '" data-action="add-tab" data-id="bulk">Bulk JSON</button>' +
+        '<button type="button" class="' + (ui.addTab === 'prompt' ? 'active' : '') + '" data-action="add-tab" data-id="prompt">AI Prompt</button>' +
+        '<button type="button" class="' + (ui.addTab === 'single' ? 'active' : '') + '" data-action="add-tab" data-id="single">Single Q</button>' +
+        '</div>' + body + '</div>';
+    }
+
+    function parseBulk(raw) {
+      if (!raw || !raw.trim()) return { ok: false, items: [], withExp: 0, err: '' };
+      var t = raw.trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '')
+        .replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'").trim();
+      var fi = t.search(/[\[{]/);
+      if (fi > 0) t = t.slice(fi);
+      t = t.replace(/,\s*([}\]])/g, '$1');
+      try {
+        var p = JSON.parse(t);
+        var arr = Array.isArray(p) ? p : (Array.isArray(p.questions) ? p.questions : [p]);
+        var items = [], withExp = 0;
+        arr.forEach(function (it) {
+          if (!it || typeof it !== 'object') return;
+          var qe = String(it.q_en || it.question_en || it.q || it.question || '').trim();
+          var qh = String(it.q_hi || it.question_hi || '').trim();
+          if (!qe && !qh) return;
+          var oe = it.options_en || it.options || it.opts_en || ['', '', '', ''];
+          var oh = it.options_hi || it.opts_hi || ['', '', '', ''];
+          var ee = getExp(it, 'en'), eh = getExp(it, 'hi');
+          if (ee || eh) withExp++;
+          items.push({
+            year: String(it.year || it.exam_year || it.exam || it.source || '').trim(),
+            q_en: qe, q_hi: qh,
+            options_en: Array.isArray(oe) ? oe.map(String) : ['', '', '', ''],
+            options_hi: Array.isArray(oh) ? oh.map(String) : ['', '', '', ''],
+            answer: parseAns(it.answer !== undefined ? it.answer : (it.ans !== undefined ? it.ans : it.correct)),
+            explanation_en: ee, explanation_hi: eh
+          });
+        });
+        return { ok: true, items: items, withExp: withExp, err: '' };
+      } catch (e) {
+        return { ok: false, items: [], withExp: 0, err: 'Invalid JSON syntax. Check brackets & quotes.' };
+      }
+    }
+
+    function updateBulkPreview() {
+      var prev = document.getElementById('b-prev');
+      var btn = document.getElementById('b-go');
+      if (!prev) return;
+      if (!ui.bulkText.trim()) { prev.style.display = 'none'; if (btn) btn.textContent = 'Import Questions'; return; }
+      var r = parseBulk(ui.bulkText);
+      prev.style.display = 'inline-flex';
+      if (r.ok) {
+        var n = r.items.length;
+        prev.className = 'bdg bdg-ok';
+        prev.textContent = 'Detected ' + n + ' questions (' + r.withExp + ' with explanations)';
+        if (btn) btn.textContent = n ? ('Import All ' + n + ' Questions') : 'Import Questions';
+      } else {
+        prev.className = 'bdg bdg-err';
+        prev.textContent = r.err;
+        if (btn) btn.textContent = 'Import Questions';
+      }
+    }
+
+    function doBulkImport() {
+      if (!ui.addTarget || !getF(ui.addTarget)) { toast('Select a target folder first.', 'err'); return; }
+      var r = parseBulk(ui.bulkText);
+      if (!r.ok || !r.items.length) { toast(r.err || 'No valid questions found.', 'err'); return; }
+
+      var exMap = {};
+      state.questions.forEach(function (q) {
+        if (q.folderId === ui.addTarget) {
+          if (q.q_hi) exMap[q.q_hi.toLowerCase()] = q;
+          if (q.q_en) exMap[q.q_en.toLowerCase()] = q;
+        }
+      });
+
+      var fresh = [], updated = 0;
+      r.items.forEach(function (it) {
+        var m = (it.q_hi && exMap[it.q_hi.toLowerCase()]) || (it.q_en && exMap[it.q_en.toLowerCase()]);
+        if (m) {
+          var chg = false;
+          if (!m.explanation_en && it.explanation_en) { m.explanation_en = it.explanation_en; chg = true; }
+          if (!m.explanation_hi && it.explanation_hi) { m.explanation_hi = it.explanation_hi; chg = true; }
+          if (!m.year && it.year) { m.year = it.year; chg = true; }
+          if (chg) updated++;
+          return;
+        }
+        fresh.push(it);
+      });
+
+      var tgt = getF(ui.addTarget);
+      var base = ui.setName.trim() || (tgt ? tgt.name : 'Quiz');
+      var num = setsInFolder(ui.addTarget).length + 1;
+
+      if (fresh.length) {
+        if (ui.splitOn && ui.splitSize > 0 && fresh.length > ui.splitSize) {
+          for (var i = 0; i < fresh.length; i += ui.splitSize) {
+            var ch = fresh.slice(i, i + ui.splitSize), ids = [];
+            ch.forEach(function (it) { var id = uid('q'); state.questions.push(Object.assign({ id: id, folderId: ui.addTarget, isSample: false }, it)); ids.push(id); });
+            state.sets.push({ id: uid('set'), folderId: ui.addTarget, name: base + ' ' + (num + Math.floor(i / ui.splitSize)) + ' (' + ch.length + 'Q)', questionIds: ids, createdAt: Date.now() });
+          }
+        } else {
+          var sIds = [];
+          fresh.forEach(function (it) { var id = uid('q'); state.questions.push(Object.assign({ id: id, folderId: ui.addTarget, isSample: false }, it)); sIds.push(id); });
+          state.sets.push({ id: uid('set'), folderId: ui.addTarget, name: ui.setName.trim() || (base + ' ' + num + ' (' + fresh.length + 'Q)'), questionIds: sIds, createdAt: Date.now() });
+        }
+      }
+
+      save();
+      ui.bulkText = ''; ui.setName = ''; ui.bulkFile = '';
+      render();
+      var parts = [];
+      if (fresh.length) parts.push('Added ' + fresh.length + ' Qs');
+      if (updated) parts.push('Updated explanations for ' + updated + ' existing Qs');
+      toast(parts.length ? parts.join(' • ') : 'All questions already exist.', parts.length ? 'ok' : '');
+    }
+
+    /* ===== 3. QUIZ MODE PICKER & ACTIVE QUIZ ===== */
+    function openModePicker(cfg) {
+      if (!cfg.qIds || !cfg.qIds.length) { toast('No questions available.', 'err'); return; }
+      ui.mp = {
+        title: cfg.title || 'Quiz', folderId: cfg.folderId || '', setId: cfg.setId || '',
+        qIds: cfg.qIds.slice(), mode: 'practice', mins: Math.max(1, cfg.qIds.length),
+        neg: 0.25, shufQ: true, shufO: true
+      };
+      drawModePicker();
+    }
+
+    function drawModePicker() {
+      var c = ui.mp; if (!c) return;
+      var ex = c.mode === 'exam';
+      var negBtns = [0, 0.25, 0.33, 0.5].map(function (v) {
+        return '<button type="button" class="btn btn-xs ' + (c.neg === v ? 'btn-pri' : 'btn-out') + '" data-action="mp-neg" data-id="' + v + '">' + (v === 0 ? 'None' : '-' + v) + '</button>';
+      }).join('');
+      showModal(
+        '<div class="mhead"><div><span class="bdg bdg-pri">' + esc(c.title) + ' • ' + c.qIds.length + 'Q</span><div style="font-weight:800;font-size:16px;margin-top:3px;">Choose Quiz Mode</div></div>' +
+        '<button type="button" class="ibtn" data-action="close-m">' + ICO.close + '</button></div>' +
+        '<div class="mbody st-lg"><div class="g2">' +
+        '<button type="button" class="mcard ' + (!ex ? 'active' : '') + '" data-action="mp-mode" data-id="practice"><div style="font-weight:800;">Practice Mode</div><div class="sub">Instant feedback &amp; bilingual explanation.</div></button>' +
+        '<button type="button" class="mcard ' + (ex ? 'active' : '') + '" data-action="mp-mode" data-id="exam"><div style="font-weight:800;">Exam Mode</div><div class="sub">Timer &amp; negative marking; review on submit.</div></button>' +
+        '</div>' +
+        (ex ? '<div class="card g2" style="background:var(--soft);box-shadow:none;"><div><label class="lbl">Minutes</label><input id="mp-min" class="inp" type="number" min="1" max="300" value="' + c.mins + '" /></div><div><label class="lbl">Negative Mark</label><div class="rw">' + negBtns + '</div></div></div>' : '') +
+        '<div class="g2"><label class="sw"><span>Shuffle Qs</span><input id="mp-sq" type="checkbox" ' + (c.shufQ ? 'checked' : '') + ' /></label>' +
+        '<label class="sw"><span>Shuffle Options</span><input id="mp-so" type="checkbox" ' + (c.shufO ? 'checked' : '') + ' /></label></div></div>' +
+        '<div class="mfoot"><button type="button" class="btn btn-mut" data-action="close-m">Cancel</button><button type="button" class="btn btn-pri" style="flex:1;" data-action="mp-go">Start Now</button></div>'
+      );
+    }
+
+    function launchQuiz() {
+      var c = ui.mp; if (!c) return;
+      var qm = {}; state.questions.forEach(function (q) { qm[q.id] = q; });
+      var qs = c.qIds.map(function (id) { return qm[id]; }).filter(Boolean);
+      if (c.shufQ) qs = shuffle(qs);
+
+      var items = qs.map(function (q) {
+        var idx = c.shufO ? shuffle([0, 1, 2, 3]) : [0, 1, 2, 3];
+        return {
+          qId: q.id, folderId: q.folderId, year: q.year || '',
+          q_en: q.q_en, q_hi: q.q_hi,
+          options_en: idx.map(function (i) { return q.options_en[i] || ''; }),
+          options_hi: idx.map(function (i) { return q.options_hi[i] || ''; }),
+          answer: Math.max(0, idx.indexOf(q.answer)),
+          selected: null, marked: false,
+          explanation_en: q.explanation_en || '', explanation_hi: q.explanation_hi || ''
+        };
+      });
+
+      var ex = c.mode === 'exam';
+      ui.resultId = null;
+      ui.quiz = {
+        title: c.title, folderId: c.folderId, setId: c.setId, mode: c.mode,
+        neg: ex ? c.neg : 0, totalSec: ex ? c.mins * 60 : 0, remSec: ex ? c.mins * 60 : 0,
+        elapsed: 0, cur: 0, items: items
+      };
+      closeModal();
+      clearInterval(ui.timer);
+      ui.timer = setInterval(function () {
+        if (!ui.quiz) { clearInterval(ui.timer); return; }
+        ui.quiz.elapsed++;
+        if (ui.quiz.totalSec > 0) {
+          ui.quiz.remSec--;
+          var el = document.getElementById('q-tmr');
+          if (el) el.textContent = fmtT(ui.quiz.remSec);
+          if (ui.quiz.remSec <= 0) { clearInterval(ui.timer); toast('Time up! Submitting...'); submitQuiz(); }
+        }
+      }, 1000);
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function viewActiveQuiz() {
+      var qz = ui.quiz, it = qz.items[qz.cur];
+      var prac = qz.mode === 'practice', ans = it.selected !== null;
+      var isD = state.doubts.indexOf(it.qId) >= 0;
+      var L = ['A', 'B', 'C', 'D'];
+
+      var opts = it.options_en.map(function (oe, i) {
+        var cls = 'opt';
+        if (prac && ans) { if (i === it.answer) cls += ' ok-o'; else if (i === it.selected) cls += ' err-o'; }
+        else if (!prac && i === it.selected) cls += ' sel-o';
+        return '<button type="button" class="' + cls + '" ' + (prac && ans ? 'disabled' : '') + ' data-action="pick-o" data-id="' + i + '">' +
+          '<span class="okey">' + L[i] + '</span><span style="flex:1;font-size:13.5px;font-weight:500;">' + bi(oe, it.options_hi[i]) + '</span></button>';
+      }).join('');
+
+      var expBox = (prac && ans)
+        ? '<div class="card" style="background:var(--pri-soft);border-color:var(--pri);">' +
+          '<div style="font-size:12px;font-weight:800;color:' + (it.selected === it.answer ? 'var(--ok)' : 'var(--err)') + ';margin-bottom:4px;">' +
+          (it.selected === it.answer ? 'Correct Answer!' : 'Incorrect • Correct Answer: ' + L[it.answer]) + '</div>' +
+          '<div style="font-size:13px;line-height:1.5;">' + expBi(it) + '</div></div>'
+        : '';
+
+      return '<div class="st">' +
+        '<div class="card rb" style="padding:10px 12px;"><div style="min-width:0;">' +
+        '<div class="row" style="gap:5px;"><span class="bdg ' + (prac ? 'bdg-ok' : 'bdg-pri') + '">' + (prac ? 'PRACTICE' : 'EXAM') + '</span>' +
+        '<span style="font-weight:800;font-size:13px;" class="trunc">' + esc(qz.title) + '</span></div>' +
+        '<div style="font-size:11px;color:var(--text3);margin-top:2px;">Q ' + (qz.cur + 1) + '/' + qz.items.length + '</div></div>' +
+        '<div class="row" style="gap:5px;flex-shrink:0;">' +
+        (qz.totalSec > 0 ? '<span id="q-tmr" class="bdg tabnum">' + fmtT(qz.remSec) + '</span>' : '') +
+        '<button type="button" class="btn btn-mut btn-xs" data-action="palette">' + ICO.grid + '</button>' +
+        '<button type="button" class="btn btn-err-o btn-xs" data-action="ask-sub">' + (prac ? 'Finish' : 'Submit') + '</button></div></div>' +
+        '<div class="pbar"><div class="pfill" style="width:' + Math.round(((qz.cur + 1) / qz.items.length) * 100) + '%"></div></div>' +
+        '<div class="card">' +
+        '<div class="rb" style="margin-bottom:8px;"><div class="rw"><span class="bdg">Q.' + (qz.cur + 1) + '</span>' +
+        (it.year ? '<span class="bdg bdg-warn">' + esc(it.year) + '</span>' : '') + '</div>' +
+        '<div class="row" style="gap:5px;">' +
+        (!prac ? '<button type="button" class="btn btn-xs ' + (it.marked ? 'btn-soft' : 'btn-out') + '" data-action="mark-q">' + (it.marked ? 'Marked' : 'Mark') + '</button>' : '') +
+        '<button type="button" class="ibtn ' + (isD ? 'active' : '') + '" style="width:30px;height:30px;" data-action="tog-d" data-id="' + esc(it.qId) + '">' + (isD ? ICO.bmF : ICO.bm) + '</button></div></div>' +
+        '<div style="font-size:15px;font-weight:700;line-height:1.45;">' + bi(it.q_en, it.q_hi) + '</div></div>' +
+        '<div class="st">' + opts + '</div>' + expBox +
+        '<div class="row"><button type="button" class="btn btn-out" ' + (qz.cur === 0 ? 'disabled' : '') + ' data-action="mv-q" data-id="-1">← Prev</button>' +
+        (qz.cur < qz.items.length - 1
+          ? '<button type="button" class="btn btn-pri" style="flex:1;" data-action="mv-q" data-id="1">Next →</button>'
+          : '<button type="button" class="btn btn-ok" style="flex:1;" data-action="ask-sub">' + (prac ? 'Finish &amp; Save' : 'Submit Exam') + '</button>') +
+        '</div></div>';
+    }
+
+    function submitQuiz() {
+      var qz = ui.quiz; if (!qz) return;
+      clearInterval(ui.timer);
+      var cor = 0, wrg = 0, skp = 0;
+      qz.items.forEach(function (it) {
+        if (it.selected === null) { skp++; return; }
+        if (it.selected === it.answer) {
+          cor++;
+          if (state.settings.autoClearWrong && state.wrongMap[it.qId]) delete state.wrongMap[it.qId];
+        } else {
+          wrg++;
+          var p = state.wrongMap[it.qId];
+          state.wrongMap[it.qId] = { count: (p ? p.count : 0) + 1, lastMissedAt: Date.now() };
+        }
+      });
+      var att = cor + wrg;
+      var rec = {
+        id: uid('h'), title: qz.title, folderId: qz.folderId, setId: qz.setId, mode: qz.mode,
+        date: Date.now(), total: qz.items.length, attempted: att, correct: cor, wrong: wrg, skipped: skp,
+        score: Number((cor - wrg * qz.neg).toFixed(2)), negMark: qz.neg, timeTaken: qz.elapsed,
+        items: qz.items
+      };
+      state.history.unshift(rec);
+      ui.quiz = null; ui.resultId = rec.id;
+      save(); render(); window.scrollTo(0, 0);
+    }
+
+    function viewResult(hid) {
+      var h = state.history.find(function (x) { return x.id === hid; });
+      if (!h) { ui.resultId = null; return viewFolders(); }
+      var acc = h.attempted ? Math.round((h.correct / h.attempted) * 100) : 0;
+      return '<div class="st-lg">' +
+        '<div class="grad" style="text-align:center;padding:20px 14px;">' +
+        '<span class="bdg" style="background:rgba(255,255,255,0.2);color:#fff;">' + (h.mode === 'exam' ? 'EXAM COMPLETED' : 'PRACTICE COMPLETED') + '</span>' +
+        '<h2 style="margin:6px 0 0;font-size:19px;">' + esc(h.title) + '</h2>' +
+        '<div style="font-size:34px;font-weight:800;margin-top:6px;">' + h.score + ' / ' + h.total + '</div>' +
+        '<div style="font-size:12.5px;opacity:0.9;">Accuracy: ' + acc + '% • Time: ' + fmtT(h.timeTaken) + '</div></div>' +
+        '<div class="g4"><div class="kpi"><div class="kpi-v">' + h.attempted + '</div><div class="kpi-l">Tried</div></div>' +
+        '<div class="kpi"><div class="kpi-v" style="color:var(--ok);">' + h.correct + '</div><div class="kpi-l">Right</div></div>' +
+        '<div class="kpi"><div class="kpi-v" style="color:var(--err);">' + h.wrong + '</div><div class="kpi-l">Wrong</div></div>' +
+        '<div class="kpi"><div class="kpi-v">' + h.skipped + '</div><div class="kpi-l">Skip</div></div></div>' +
+        '<div class="st"><button type="button" class="btn btn-pri btn-blk" data-action="rev-h" data-id="' + esc(h.id) + '">Review Answers</button>' +
+        '<div class="g2"><button type="button" class="btn btn-soft" data-action="re-h" data-id="' + esc(h.id) + '">Re-attempt</button>' +
+        '<button type="button" class="btn btn-out" data-action="tab" data-id="analytics">Analytics</button></div>' +
+        '<button type="button" class="btn btn-mut btn-blk" data-action="tab" data-id="folders">Back to Folders</button></div></div>';
+    }
+
+    /* ===== 4. QUIZ TAB & 5. DOUBTS TAB ===== */
+    function viewQuizTab() {
+      var ord = orderedFolders();
+      var pool = ui.qSource === 'all' ? state.questions : qsInFolder(ui.qSource, true);
+      var max = pool.length, cnt = max ? Math.min(Math.max(1, ui.qCount), max) : 0;
+      var opts = '<option value="all" ' + (ui.qSource === 'all' ? 'selected' : '') + '>All Questions (' + state.questions.length + ' Qs)</option>' +
+        ord.map(function (o) {
+          return '<option value="' + esc(o.f.id) + '" ' + (ui.qSource === o.f.id ? 'selected' : '') + '>' + (o.f.isFolder ? '📁 ' : '📄 ') + esc(o.path) + ' (' + qsInFolder(o.f.id, true).length + ' Qs)</option>';
+        }).join('');
+      return '<div class="st-lg"><div><h2 class="h2">Quick Quiz</h2><p class="sub">Pick any folder or mix all questions</p></div>' +
+        '<div class="card st-lg"><div><label class="lbl">Source</label><select id="q-src" class="sel">' + opts + '</select></div>' +
+        '<div><div class="rb"><span class="lbl" style="margin:0;">Questions</span><span style="font-weight:800;color:var(--pri);font-size:12px;">' + cnt + ' / ' + max + '</span></div>' +
+        '<input id="q-rng" type="range" style="width:100%;accent-color:var(--pri);margin-top:6px;" min="1" max="' + Math.max(1, max) + '" value="' + Math.max(1, cnt) + '" ' + (!max ? 'disabled' : '') + ' /></div>' +
+        '<button type="button" class="btn btn-pri btn-blk" ' + (!max ? 'disabled' : '') + ' data-action="go-quick">Start Quiz (' + cnt + ' Qs)</button></div></div>';
+    }
+
+    function viewDoubts() {
+      var qm = {}; state.questions.forEach(function (q) { qm[q.id] = q; });
+      var all = state.doubts.map(function (id) { return qm[id]; }).filter(Boolean);
+      var fids = []; all.forEach(function (q) { if (fids.indexOf(q.folderId) < 0) fids.push(q.folderId); });
+      var list = all.filter(function (q) { return ui.dFilter === 'all' || q.folderId === ui.dFilter; });
+      var opts = '<option value="all">All Folders (' + all.length + ')</option>' + fids.map(function (id) {
+        return '<option value="' + esc(id) + '" ' + (ui.dFilter === id ? 'selected' : '') + '>' + esc(pathStr(id)) + '</option>';
+      }).join('');
+      var cards = !list.length ? '<div class="card" style="text-align:center;padding:28px;">No saved doubts yet.</div>' : list.map(function (q) {
+        return '<div class="card st"><div class="rb"><div class="rw"><span class="bdg">' + esc(pathStr(q.folderId)) + '</span>' + (q.year ? '<span class="bdg bdg-warn">' + esc(q.year) + '</span>' : '') + '</div>' +
+          '<button type="button" class="btn btn-xs btn-err-o" data-action="tog-d" data-id="' + esc(q.id) + '">Remove</button></div>' +
+          '<div style="font-weight:700;">' + bi(q.q_en, q.q_hi) + '</div>' +
+          '<div style="padding:7px 9px;border-radius:9px;background:var(--ok-soft);border:1px solid var(--ok-bd);font-size:12.5px;"><b>Ans:</b> ' + bi(q.options_en[q.answer], q.options_hi[q.answer]) + '</div>' +
+          '<details class="exp"><summary>Explanation</summary><div class="eb">' + expBi(q) + '</div></details></div>';
+      }).join('');
+      return '<div class="st-lg"><div><h2 class="h2">Saved Doubts</h2><p class="sub">Bookmarked questions for revision</p></div>' +
+        '<div class="card st"><select id="d-flt" class="sel">' + opts + '</select>' +
+        '<button type="button" class="btn btn-pri btn-blk" ' + (!list.length ? 'disabled' : '') + ' data-action="quiz-d">Quiz My Doubts (' + list.length + ')</button></div>' +
+        '<div class="st">' + cards + '</div></div>';
+    }
+
+    /* ===== 6. ANALYTICS TAB (BOTTOM-RIGHT ONLY) ===== */
+    function viewAnalytics() {
+      var wc = Object.keys(state.wrongMap).length;
+      var body = ui.anTab === 'progress' ? viewProgress() : (ui.anTab === 'wrong' ? viewWrong() : viewHistory());
+      return '<div class="st-lg"><div><h2 class="h2">Analytics &amp; Progress</h2><p class="sub">Practice + Exam stats, Wrong Qs &amp; History</p></div>' +
+        '<div class="seg c3">' +
+        '<button type="button" class="' + (ui.anTab === 'progress' ? 'active' : '') + '" data-action="an-tab" data-id="progress">Progress</button>' +
+        '<button type="button" class="' + (ui.anTab === 'wrong' ? 'active' : '') + '" data-action="an-tab" data-id="wrong">Wrong (' + wc + ')</button>' +
+        '<button type="button" class="' + (ui.anTab === 'history' ? 'active' : '') + '" data-action="an-tab" data-id="history">History (' + state.history.length + ')</button>' +
+        '</div>' + body + '</div>';
+    }
+
+    function viewProgress() {
+      var tot = 0, cor = 0, wrg = 0, pAtt = 0, pCor = 0, eAtt = 0, eCor = 0, tMap = {};
+      state.folders.forEach(function (f) {
+        var qc = qsInFolder(f.id, false).length;
+        if (!f.isFolder || qc > 0) tMap[f.id] = { f: f, total: qc, att: 0, cor: 0, wrg: 0 };
+      });
+      state.history.forEach(function (h) {
+        var ex = h.mode === 'exam';
+        (h.items || []).forEach(function (it) {
+          if (it.selected === null) return;
+          var ok = it.selected === it.answer;
+          tot++; if (ok) cor++; else wrg++;
+          if (ex) { eAtt++; if (ok) eCor++; } else { pAtt++; if (ok) pCor++; }
+          if (it.folderId && tMap[it.folderId]) { tMap[it.folderId].att++; if (ok) tMap[it.folderId].cor++; else tMap[it.folderId].wrg++; }
+        });
+      });
+      var acc = tot ? Math.round((cor / tot) * 100) : 0;
+      var tCards = Object.keys(tMap).map(function (k) {
+        var t = tMap[k], ta = t.att ? Math.round((t.cor / t.att) * 100) : 0;
+        return '<div class="card st"><div class="rb"><div style="min-width:0;"><div style="font-size:10.5px;color:var(--text3);" class="trunc">' + esc(pathStr(t.f.id)) + '</div>' +
+          '<div style="font-weight:800;">' + esc(t.f.name) + '</div></div><span class="bdg ' + (t.att ? (ta >= 70 ? 'bdg-ok' : 'bdg-warn') : '') + '">' + (t.att ? ta + '% Acc' : 'Not Started') + '</span></div>' +
+          '<div class="pbar"><div class="pfill" style="width:' + ta + '%"></div></div>' +
+          '<div class="rw" style="font-size:11px;color:var(--text3);font-weight:600;"><span>Bank: ' + t.total + 'Q</span><span>Attempted: ' + t.att + '</span><span style="color:var(--ok);">' + t.cor + ' Right</span><span style="color:var(--err);">' + t.wrg + ' Wrong</span></div></div>';
+      }).join('');
+
+      return '<div class="st"><div class="g4">' +
+        '<div class="kpi"><div class="kpi-v">' + tot + '</div><div class="kpi-l">Attempted</div></div>' +
+        '<div class="kpi"><div class="kpi-v" style="color:var(--pri);">' + acc + '%</div><div class="kpi-l">Accuracy</div></div>' +
+        '<div class="kpi"><div class="kpi-v" style="color:var(--ok);">' + cor + '</div><div class="kpi-l">Correct</div></div>' +
+        '<div class="kpi"><div class="kpi-v" style="color:var(--err);">' + wrg + '</div><div class="kpi-l">Wrong</div></div></div>' +
+        '<div class="g2"><div class="card" style="background:var(--ok-soft);border-color:var(--ok-bd);"><div class="lbl" style="color:var(--ok);margin:0;">Practice</div><div style="font-weight:800;font-size:15px;">' + pAtt + ' Qs • ' + (pAtt ? Math.round((pCor / pAtt) * 100) : 0) + '%</div></div>' +
+        '<div class="card" style="background:var(--pri-soft);border-color:var(--pri);"><div class="lbl" style="color:var(--pri-text);margin:0;">Exam</div><div style="font-weight:800;font-size:15px;">' + eAtt + ' Qs • ' + (eAtt ? Math.round((eCor / eAtt) * 100) : 0) + '%</div></div></div>' +
+        '<div style="font-weight:800;font-size:13px;margin-top:4px;">Topic-Wise Progress</div>' + tCards + '</div>';
+    }
+
+    function viewWrong() {
+      var qm = {}; state.questions.forEach(function (q) { qm[q.id] = q; });
+      var all = Object.keys(state.wrongMap).map(function (id) { return { id: id, q: qm[id], w: state.wrongMap[id] }; }).filter(function (x) { return !!x.q; })
+        .sort(function (a, b) { return (b.w.lastMissedAt || 0) - (a.w.lastMissedAt || 0); });
+      var fids = []; all.forEach(function (x) { if (fids.indexOf(x.q.folderId) < 0) fids.push(x.q.folderId); });
+      var list = all.filter(function (x) { return ui.wFilter === 'all' || x.q.folderId === ui.wFilter; });
+      var opts = '<option value="all">All Folders (' + all.length + ')</option>' + fids.map(function (id) {
+        return '<option value="' + esc(id) + '" ' + (ui.wFilter === id ? 'selected' : '') + '>' + esc(pathStr(id)) + '</option>';
+      }).join('');
+      var cards = !list.length ? '<div class="card" style="text-align:center;padding:28px;">No wrong questions tracked yet.</div>' : list.map(function (x) {
+        var q = x.q;
+        return '<div class="card st"><div class="rb"><div class="rw"><span class="bdg">' + esc(pathStr(q.folderId)) + '</span>' +
+          (q.year ? '<span class="bdg bdg-warn">' + esc(q.year) + '</span>' : '') +
+          '<span class="bdg bdg-err">Missed ' + x.w.count + 'x</span></div>' +
+          '<button type="button" class="btn btn-xs btn-mut" data-action="rm-w" data-id="' + esc(q.id) + '">Remove</button></div>' +
+          '<div style="font-weight:700;">' + bi(q.q_en, q.q_hi) + '</div>' +
+          '<div style="padding:7px 9px;border-radius:9px;background:var(--ok-soft);border:1px solid var(--ok-bd);font-size:12.5px;"><b>Correct:</b> ' + bi(q.options_en[q.answer], q.options_hi[q.answer]) + '</div>' +
+          '<details class="exp"><summary>Explanation</summary><div class="eb">' + expBi(q) + '</div></details></div>';
+      }).join('');
+      return '<div class="st"><div class="card st"><select id="w-flt" class="sel">' + opts + '</select>' +
+        '<label class="sw"><span>Auto-remove when answered correctly</span><input id="ac-w" type="checkbox" ' + (state.settings.autoClearWrong ? 'checked' : '') + ' /></label>' +
+        '<button type="button" class="btn btn-err btn-blk" ' + (!list.length ? 'disabled' : '') + ' data-action="quiz-w">Quiz Wrong Questions (' + list.length + ')</button></div>' + cards + '</div>';
+    }
+
+    function viewHistory() {
+      if (!state.history.length) return '<div class="card" style="text-align:center;padding:28px;">No completed tests yet.</div>';
+      return '<div class="st">' + state.history.map(function (h) {
+        var acc = h.attempted ? Math.round((h.correct / h.attempted) * 100) : 0;
+        return '<div class="card st" style="padding:12px;"><div class="rb"><div class="row" style="gap:5px;">' +
+          '<span class="bdg ' + (h.mode === 'exam' ? 'bdg-pri' : 'bdg-ok') + '">' + (h.mode === 'exam' ? 'EXAM' : 'PRACTICE') + '</span>' +
+          '<span style="font-size:11px;color:var(--text3);">' + fmtD(h.date) + '</span></div>' +
+          '<div class="row" style="gap:5px;"><span style="font-weight:800;color:var(--pri);">' + acc + '%</span>' +
+          '<button type="button" class="btn btn-xs btn-err-o" data-action="del-h" data-id="' + esc(h.id) + '">' + ICO.trash + '</button></div></div>' +
+          '<div class="rb" style="cursor:pointer;" data-action="rev-h" data-id="' + esc(h.id) + '">' +
+          '<div style="font-weight:800;" class="trunc">' + esc(h.title) + '</div><div style="font-size:12px;font-weight:700;">' + h.score + '/' + h.total + '</div></div>' +
+          '<div class="rb" style="font-size:11px;color:var(--text3);cursor:pointer;" data-action="rev-h" data-id="' + esc(h.id) + '"><span>' + h.correct + ' Right • ' + h.wrong + ' Wrong • ' + h.skipped + ' Skip</span><span>Review →</span></div></div>';
+      }).join('') + '</div>';
+    }
+
+    /* ===== MODALS (SETTINGS, REVIEW, PALETTE, CREATE NODE, TARGET PICKER, CONFIRM) ===== */
+    function showModal(html) {
+      var m = document.getElementById('modal');
+      m.classList.remove('hidden');
+      m.innerHTML = '<div class="msheet">' + html + '</div>';
+    }
+    function closeModal() {
+      var m = document.getElementById('modal');
+      m.classList.add('hidden'); m.innerHTML = '';
+      ui.mp = null; ui.reviewId = null; ui.confirmFn = null;
+    }
+
+    function openConfirm(title, msg, btnTxt, fn, danger) {
+      ui.confirmFn = fn;
+      showModal(
+        '<div class="mhead"><div style="font-weight:800;">' + esc(title) + '</div><button type="button" class="ibtn" data-action="close-m">' + ICO.close + '</button></div>' +
+        '<div class="mbody" style="font-size:13px;color:var(--text2);">' + esc(msg) + '</div>' +
+        '<div class="mfoot"><button type="button" class="btn btn-mut" style="flex:1;" data-action="close-m">Cancel</button>' +
+        '<button type="button" class="btn ' + (danger ? 'btn-err' : 'btn-pri') + '" style="flex:1;" data-action="ok-conf">' + esc(btnTxt) + '</button></div>'
+      );
+    }
+
+    function openNewNodeModal(type, defParent) {
+      var opts = '<option value="">Root (Top Level)</option>' + orderedFolders().map(function (o) {
+        return '<option value="' + esc(o.f.id) + '" ' + (defParent === o.f.id ? 'selected' : '') + '>' + esc(o.path) + '</option>';
+      }).join('');
+      showModal(
+        '<div class="mhead"><div style="font-weight:800;">New ' + (type === 'folder' ? 'Folder' : 'Sub-topic') + '</div><button type="button" class="ibtn" data-action="close-m">' + ICO.close + '</button></div>' +
+        '<div class="mbody st"><div><label class="lbl">Parent Folder</label><select id="nn-p" class="sel">' + opts + '</select></div>' +
+        '<div><label class="lbl">Name (English)</label><input id="nn-e" class="inp" placeholder="e.g. Polity" /></div>' +
+        '<div><label class="lbl">Name (Hindi - Optional)</label><input id="nn-h" class="inp" placeholder="उदा. राजव्यवस्था" /></div></div>' +
+        '<div class="mfoot"><button type="button" class="btn btn-mut" style="flex:1;" data-action="close-m">Cancel</button>' +
+        '<button type="button" class="btn btn-pri" style="flex:1;" data-action="save-node" data-id="' + esc(type) + '">Create</button></div>'
+      );
+    }
+
+    function openTargetPicker() {
+      var ord = orderedFolders();
+      var list = ord.map(function (o) {
+        var act = ui.addTarget === o.f.id;
+        return '<button type="button" class="mcard ' + (act ? 'active' : '') + '" style="padding-left:' + (12 + Math.min(o.depth * 10, 30)) + 'px;" data-action="pick-tgt" data-id="' + esc(o.f.id) + '">' +
+          '<div class="rb"><div style="min-width:0;"><div style="font-size:10.5px;color:var(--text3);" class="trunc">' + esc(o.path) + '</div>' +
+          '<div style="font-weight:800;">' + (o.f.isFolder ? '📁 ' : '📄 ') + esc(o.f.name) + '</div></div>' +
+          '<span class="bdg ' + (act ? 'bdg-pri' : '') + '">' + qsInFolder(o.f.id, false).length + 'Q</span></div></button>';
+      }).join('');
+      showModal(
+        '<div class="mhead"><div style="font-weight:800;">Select Target Folder / Topic</div><button type="button" class="ibtn" data-action="close-m">' + ICO.close + '</button></div>' +
+        '<div class="mbody st">' + list + '</div>' +
+        '<div class="mfoot"><button type="button" class="btn btn-soft btn-blk" data-action="add-new-tgt">+ Create New Folder</button></div>'
+      );
+    }
+
+    function openReviewModal(hid) {
+      var h = state.history.find(function (x) { return x.id === hid; });
+      if (!h) return;
+      ui.reviewId = hid;
+      var L = ['A', 'B', 'C', 'D'];
+      var cards = (h.items || []).map(function (it, i) {
+        var isD = state.doubts.indexOf(it.qId) >= 0;
+        var opts = (it.options_en || []).map(function (oe, idx) {
+          var bg = idx === it.answer ? 'var(--ok-soft)' : (idx === it.selected ? 'var(--err-soft)' : 'var(--soft)');
+          var bd = idx === it.answer ? 'var(--ok-bd)' : (idx === it.selected ? 'var(--err-bd)' : 'var(--border)');
+          return '<div style="padding:7px 9px;border-radius:9px;border:1px solid ' + bd + ';background:' + bg + ';font-size:12.5px;display:flex;gap:6px;"><b>' + L[idx] + '.</b><div>' + bi(oe, it.options_hi ? it.options_hi[idx] : '') + '</div></div>';
+        }).join('');
+        return '<div class="card st"><div class="rb"><div class="rw"><span class="bdg">Q.' + (i + 1) + '</span>' +
+          (it.year ? '<span class="bdg bdg-warn">' + esc(it.year) + '</span>' : '') +
+          '<span class="bdg ' + (it.selected === null ? '' : (it.selected === it.answer ? 'bdg-ok' : 'bdg-err')) + '">' + (it.selected === null ? 'Skip' : (it.selected === it.answer ? 'Right' : 'Wrong')) + '</span></div>' +
+          '<button type="button" class="ibtn ' + (isD ? 'active' : '') + '" style="width:28px;height:28px;" data-action="tog-d" data-id="' + esc(it.qId) + '">' + (isD ? ICO.bmF : ICO.bm) + '</button></div>' +
+          '<div style="font-weight:700;">' + bi(it.q_en, it.q_hi) + '</div><div class="st">' + opts + '</div>' +
+          '<div style="padding:8px;border-radius:9px;background:var(--pri-soft);font-size:12px;"><b>Explanation:</b> ' + expBi(it) + '</div></div>';
+      }).join('');
+      showModal(
+        '<div class="mhead"><div style="min-width:0;"><div style="font-weight:800;" class="trunc">' + esc(h.title) + '</div><div class="sub">' + h.score + '/' + h.total + ' • ' + fmtT(h.timeTaken) + '</div></div>' +
+        '<div class="row" style="gap:5px;"><button type="button" class="btn btn-pri btn-xs" data-action="re-h" data-id="' + esc(h.id) + '">Re-attempt</button><button type="button" class="ibtn" data-action="close-m">' + ICO.close + '</button></div></div>' +
+        '<div class="mbody st">' + cards + '</div>'
+      );
+    }
+
+    function buildManageTree() {
+      var q = ui.setSearch.trim().toLowerCase();
+      var ord = orderedFolders();
+      var rows = [];
+      ord.forEach(function (o) {
+        var sets = setsInFolder(o.f.id);
+        var matchF = !q || o.path.toLowerCase().indexOf(q) >= 0;
+        var fSets = q && !matchF ? sets.filter(function (s) { return s.name.toLowerCase().indexOf(q) >= 0; }) : sets;
+        if (!matchF && !fSets.length) return;
+        var setHtml = fSets.map(function (s) {
+          var open = !!ui.expSets[s.id];
+          var qHtml = open ? '<div class="st" style="margin-top:6px;">' + s.qs.map(function (qu, i) {
+            return '<div class="rb" style="padding:6px 8px;background:var(--card);border:1px solid var(--border);border-radius:8px;font-size:11.5px;"><div class="trunc" style="flex:1;"><b>Q' + (i + 1) + '.</b> ' + esc(qu.q_en || qu.q_hi) + '</div>' +
+              '<button type="button" class="btn btn-xs btn-err-o" data-action="del-q" data-id="' + esc(qu.id) + '" data-sid="' + esc(s.id) + '">' + ICO.trash + '</button></div>';
+          }).join('') + '</div>' : '';
+          return '<div style="padding:8px;background:var(--soft);border:1px solid var(--border);border-radius:10px;margin-top:6px;"><div class="rb"><div class="trunc" style="font-size:12.5px;font-weight:700;">' + esc(s.name) + ' (' + s.qs.length + 'Q)</div>' +
+            '<div class="row" style="gap:4px;"><button type="button" class="btn btn-xs btn-mut" data-action="exp-s" data-id="' + esc(s.id) + '">' + (open ? 'Hide' : 'Qs') + '</button>' +
+            '<button type="button" class="btn btn-xs btn-err-o" data-action="del-s" data-id="' + esc(s.id) + '">Delete</button></div></div>' + qHtml + '</div>';
+        }).join('');
+        rows.push('<div style="padding:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;"><div class="rb"><div style="min-width:0;">' +
+          '<div style="font-size:10px;color:var(--text3);" class="trunc">' + esc(o.path) + '</div>' +
+          '<div style="font-weight:800;font-size:13px;">' + (o.f.isFolder ? '📁 ' : '📄 ') + esc(o.f.name) + '</div></div>' +
+          '<button type="button" class="btn btn-xs btn-err-o" data-action="del-f" data-id="' + esc(o.f.id) + '">Delete</button></div>' + setHtml + '</div>');
+      });
+      return rows.length ? rows.join('') : '<div style="text-align:center;font-size:12px;color:var(--text3);padding:12px;">No matching items.</div>';
+    }
+
+    function openSettingsModal() {
+      showModal(
+        '<div class="mhead"><div style="font-weight:800;font-size:16px;">Settings &amp; Sync</div><button type="button" class="ibtn" data-action="close-m">' + ICO.close + '</button></div>' +
+        '<div class="mbody st-lg">' +
+        '<div class="card st" style="background:var(--soft);box-shadow:none;"><div style="font-weight:800;font-size:13.5px;">Backup &amp; Sync (Phone / Tablet / Laptop)</div>' +
+        '<div class="g2"><button type="button" class="btn btn-pri btn-sm" data-action="exp-bkp">Export Backup (.json)</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-action="imp-bkp">Import Backup (.json)</button></div>' +
+        '<button type="button" class="btn btn-out btn-xs btn-blk" data-action="cpy-bkp">Copy Backup JSON</button>' +
+        '<details class="exp"><summary>Paste Backup JSON (Fallback)</summary><div class="eb st">' +
+        '<textarea id="p-bkp" class="ta" rows="3" style="font-family:monospace;font-size:11px;" placeholder="Paste backup JSON..."></textarea>' +
+        '<button type="button" class="btn btn-pri btn-xs btn-blk" data-action="rst-paste">Preview &amp; Restore</button></div></details></div>' +
+        '<div class="st"><div style="font-weight:800;font-size:13.5px;">Manage &amp; Remove Quizzes</div>' +
+        '<input id="s-srch" class="inp" placeholder="Search folders or quiz sets..." value="' + esc(ui.setSearch) + '" />' +
+        '<div id="m-tree" class="st">' + buildManageTree() + '</div></div>' +
+        '<div class="st"><div style="font-weight:800;font-size:13.5px;">Quick Maintenance</div><div class="g2">' +
+        '<button type="button" class="btn btn-out btn-xs" data-action="rst-def">Restore Default Folders</button>' +
+        '<button type="button" class="btn btn-out btn-xs" data-action="clr-smp">Clear Sample Qs</button>' +
+        '<button type="button" class="btn btn-out btn-xs" data-action="clr-hist">Clear History Only</button>' +
+        '<button type="button" class="btn btn-err-o btn-xs" data-action="rst-all">Reset Entire App</button>' +
+        '</div></div></div>'
+      );
+    }
+
+    function previewBackup(txt) {
+      try {
+        var b = normalizeState(JSON.parse(txt));
+        ui.pendingBkp = b;
+        showModal(
+          '<div class="mhead"><div style="font-weight:800;">Restore Backup</div><button type="button" class="ibtn" data-action="close-m">' + ICO.close + '</button></div>' +
+          '<div class="mbody st"><div class="g3">' +
+          '<div class="kpi"><div class="kpi-v">' + b.folders.length + '</div><div class="kpi-l">Folders</div></div>' +
+          '<div class="kpi"><div class="kpi-v">' + b.questions.length + '</div><div class="kpi-l">Questions</div></div>' +
+          '<div class="kpi"><div class="kpi-v">' + b.history.length + '</div><div class="kpi-l">History</div></div></div>' +
+          '<div class="sub">Choose Replace All for exact device sync, or Smart Merge to combine with current data.</div></div>' +
+          '<div class="mfoot"><button type="button" class="btn btn-soft" style="flex:1;" data-action="bkp-mrg">Smart Merge</button>' +
+          '<button type="button" class="btn btn-pri" style="flex:1;" data-action="bkp-rep">Replace All</button></div>'
+        );
+      } catch (e) { toast('Invalid backup JSON file.', 'err'); }
+    }
+
+    /* ===== EVENT DELEGATION ===== */
+    document.addEventListener('click', function (e) {
+      if (e.target && e.target.id === 'modal') { closeModal(); return; }
+      var el = e.target.closest('[data-action]');
+      if (!el) return;
+      var a = el.getAttribute('data-action'), id = el.getAttribute('data-id');
+
+      if (a === 'lang') {
+        state.settings.lang = id; save(); render();
+        if (ui.reviewId) openReviewModal(ui.reviewId);
+      } else if (a === 'theme') {
+        state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'; save(); syncChrome();
+      } else if (a === 'open-settings') {
+        openSettingsModal();
+      } else if (a === 'tab') {
+        ui.resultId = null; ui.tab = id; render(); window.scrollTo(0, 0);
+      } else if (a === 'go-f') {
+        ui.curFolder = id || null; render(); window.scrollTo(0, 0);
+      } else if (a === 'new-node') {
+        openNewNodeModal(id, ui.curFolder);
+      } else if (a === 'add-new-tgt') {
+        var curF = getF(ui.addTarget);
+        openNewNodeModal('folder', curF ? curF.parentId : null);
+      } else if (a === 'save-node') {
+        var en = (document.getElementById('nn-e').value || '').trim();
+        var hi = (document.getElementById('nn-h').value || '').trim();
+        var pid = (document.getElementById('nn-p').value || '') || null;
+        if (!en) { toast('Enter English name.', 'err'); return; }
+        var nid = uid(id === 'folder' ? 'f' : 't');
+        state.folders.push({ id: nid, name: en, name_hi: hi, parentId: pid, isFolder: id === 'folder' });
+        ui.addTarget = nid;
+        save(); closeModal(); render();
+        toast('Created & selected as target!', 'ok');
+      } else if (a === 'browse-tgt') {
+        openTargetPicker();
+      } else if (a === 'pick-tgt') {
+        ui.addTarget = id; closeModal(); render(); toast('Target selected!', 'ok');
+      } else if (a === 'add-tab') {
+        ui.addTab = id; render();
+      } else if (a === 'pick-bulk-file') {
+        document.getElementById('f-bulk').click();
+      } else if (a === 'do-import') {
+        doBulkImport();
+      } else if (a === 'copy-pr') {
+        copyTxt(masterPrompt(ui.prTopic, ui.prCount), 'Master Prompt copied!');
+      } else if (a === 'start-set') {
+        var s = state.sets.find(function (x) { return x.id === id; });
+        if (s) openModePicker({ title: s.name, folderId: s.folderId, setId: s.id, qIds: s.questionIds });
+      } else if (a === 'start-f') {
+        var fn = getF(id), qs = qsInFolder(id, true);
+        openModePicker({ title: (fn ? fn.name : 'Folder') + ' (All)', folderId: id, qIds: qs.map(function (q) { return q.id; }) });
+      } else if (a === 'mp-mode') {
+        if (ui.mp) { ui.mp.mode = id; drawModePicker(); }
+      } else if (a === 'mp-neg') {
+        if (ui.mp) { ui.mp.neg = Number(id); drawModePicker(); }
+      } else if (a === 'mp-go') {
+        launchQuiz();
+      } else if (a === 'pick-o') {
+        if (!ui.quiz) return;
+        var it = ui.quiz.items[ui.quiz.cur];
+        if (ui.quiz.mode === 'practice' && it.selected !== null) return;
+        it.selected = Number(id); render();
+      } else if (a === 'mv-q') {
+        if (!ui.quiz) return;
+        var nx = ui.quiz.cur + Number(id);
+        if (nx >= 0 && nx < ui.quiz.items.length) { ui.quiz.cur = nx; render(); window.scrollTo(0, 0); }
+      } else if (a === 'mark-q') {
+        if (ui.quiz) { var mi = ui.quiz.items[ui.quiz.cur]; mi.marked = !mi.marked; render(); }
+      } else if (a === 'palette') {
+        if (!ui.quiz) return;
+        var g = ui.quiz.items.map(function (x, i) {
+          var c = 'pbtn' + (x.marked ? ' mrk' : (x.selected !== null ? ' ans' : '')) + (i === ui.quiz.cur ? ' cur' : '');
+          return '<button type="button" class="' + c + '" data-action="jmp-q" data-id="' + i + '">' + (i + 1) + '</button>';
+        }).join('');
+        showModal('<div class="mhead"><div style="font-weight:800;">Question Palette</div><button type="button" class="ibtn" data-action="close-m">' + ICO.close + '</button></div><div class="mbody"><div class="pgrid">' + g + '</div></div>');
+      } else if (a === 'jmp-q') {
+        if (ui.quiz) { ui.quiz.cur = Number(id); closeModal(); render(); }
+      } else if (a === 'ask-sub') {
+        if (!ui.quiz) return;
+        var tried = ui.quiz.items.filter(function (x) { return x.selected !== null; }).length;
+        openConfirm('Submit Quiz?', 'Answered ' + tried + ' of ' + ui.quiz.items.length + ' questions.', 'Submit', submitQuiz, false);
+      } else if (a === 'tog-d') {
+        var di = state.doubts.indexOf(id);
+        if (di >= 0) { state.doubts.splice(di, 1); toast('Removed from Doubts'); }
+        else { state.doubts.push(id); toast('Saved to Doubts!', 'ok'); }
+        save(); render();
+        if (ui.reviewId) openReviewModal(ui.reviewId);
+      } else if (a === 'go-quick') {
+        var pool = ui.qSource === 'all' ? state.questions : qsInFolder(ui.qSource, true);
+        var cnt = Math.min(Math.max(1, ui.qCount), pool.length);
+        openModePicker({ title: ui.qSource === 'all' ? 'All Topics Mix' : (getF(ui.qSource).name), folderId: ui.qSource === 'all' ? '' : ui.qSource, qIds: shuffle(pool).slice(0, cnt).map(function (q) { return q.id; }) });
+      } else if (a === 'quiz-d') {
+        var qm = {}; state.questions.forEach(function (q) { qm[q.id] = q; });
+        var dIds = state.doubts.filter(function (qid) { return qm[qid] && (ui.dFilter === 'all' || qm[qid].folderId === ui.dFilter); });
+        openModePicker({ title: 'Doubts Revision', qIds: dIds });
+      } else if (a === 'an-tab') {
+        ui.anTab = id; render();
+      } else if (a === 'rm-w') {
+        delete state.wrongMap[id]; save(); render();
+      } else if (a === 'quiz-w') {
+        var wm = {}; state.questions.forEach(function (q) { wm[q.id] = q; });
+        var wIds = Object.keys(state.wrongMap).filter(function (qid) { return wm[qid] && (ui.wFilter === 'all' || wm[qid].folderId === ui.wFilter); });
+        openModePicker({ title: 'Wrong Questions Revision', qIds: wIds });
+      } else if (a === 'rev-h') {
+        openReviewModal(id);
+      } else if (a === 're-h') {
+        var h = state.history.find(function (x) { return x.id === id; });
+        if (h) {
+          var vq = {}; state.questions.forEach(function (q) { vq[q.id] = true; });
+          var rIds = (h.items || []).map(function (x) { return x.qId; }).filter(function (qid) { return !!vq[qid]; });
+          closeModal(); openModePicker({ title: h.title, folderId: h.folderId, setId: h.setId, qIds: rIds });
+        }
+      } else if (a === 'del-h') {
+        openConfirm('Delete Attempt?', 'Remove this test from History?', 'Delete', function () {
+          state.history = state.history.filter(function (x) { return x.id !== id; }); save(); render();
+        }, true);
+      } else if (a === 'exp-bkp') {
+        try {
+          var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var lk = document.createElement('a'); lk.href = url; lk.download = 'bilingual-quiz-backup.json';
+          document.body.appendChild(lk); lk.click(); document.body.removeChild(lk);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          toast('Backup exported!', 'ok');
+        } catch (err) { toast('Export blocked; use Copy Backup JSON.', 'err'); }
+      } else if (a === 'imp-bkp') {
+        document.getElementById('f-bkp').click();
+      } else if (a === 'cpy-bkp') {
+        copyTxt(JSON.stringify(state), 'Full Backup JSON copied!');
+      } else if (a === 'rst-paste') {
+        var pb = document.getElementById('p-bkp');
+        if (pb && pb.value.trim()) previewBackup(pb.value); else toast('Paste backup JSON first.', 'err');
+      } else if (a === 'bkp-rep') {
+        if (!ui.pendingBkp) return;
+        state = ui.pendingBkp; ui.pendingBkp = null; ui.curFolder = null;
+        save(); closeModal(); render(); toast('Backup restored!', 'ok');
+      } else if (a === 'bkp-mrg') {
+        if (!ui.pendingBkp) return;
+        var b = ui.pendingBkp;
+        b.folders.forEach(function (bf) { if (!state.folders.some(function (f) { return f.id === bf.id; })) state.folders.push(bf); });
+        b.questions.forEach(function (bq) { if (!state.questions.some(function (q) { return q.id === bq.id; })) state.questions.push(bq); });
+        b.sets.forEach(function (bs) { if (!state.sets.some(function (s) { return s.id === bs.id; })) state.sets.push(bs); });
+        b.doubts.forEach(function (d) { if (state.doubts.indexOf(d) < 0) state.doubts.push(d); });
+        Object.keys(b.wrongMap).forEach(function (k) { if (!state.wrongMap[k]) state.wrongMap[k] = b.wrongMap[k]; });
+        b.history.forEach(function (bh) { if (!state.history.some(function (h) { return h.id === bh.id; })) state.history.push(bh); });
+        ui.pendingBkp = null; save(); closeModal(); render(); toast('Smart Merge complete!', 'ok');
+      } else if (a === 'exp-s') {
+        ui.expSets[id] = !ui.expSets[id];
+        var mt = document.getElementById('m-tree'); if (mt) mt.innerHTML = buildManageTree();
+      } else if (a === 'del-s') {
+        var ds = state.sets.find(function (s) { return s.id === id; });
+        if (!ds) return;
+        openConfirm('Delete "' + ds.name + '"?', 'Removes this quiz set and its ' + ds.questionIds.length + ' questions.', 'Delete', function () {
+          var rm = {}; ds.questionIds.forEach(function (q) { rm[q] = true; });
+          state.sets = state.sets.filter(function (s) { return s.id !== id; });
+          state.questions = state.questions.filter(function (q) { return !rm[q.id]; });
+          state.doubts = state.doubts.filter(function (q) { return !rm[q]; });
+          Object.keys(rm).forEach(function (q) { delete state.wrongMap[q]; });
+          save(); render(); openSettingsModal(); toast('Quiz set deleted.', 'ok');
+        }, true);
+      } else if (a === 'del-q') {
+        var sid = el.getAttribute('data-sid');
+        state.questions = state.questions.filter(function (q) { return q.id !== id; });
+        var st = state.sets.find(function (s) { return s.id === sid; });
+        if (st) { st.questionIds = st.questionIds.filter(function (x) { return x !== id; }); if (!st.questionIds.length) state.sets = state.sets.filter(function (s) { return s.id !== sid; }); }
+        state.doubts = state.doubts.filter(function (x) { return x !== id; });
+        delete state.wrongMap[id];
+        save(); render(); openSettingsModal(); toast('Question deleted.');
+      } else if (a === 'del-f') {
+        var df = getF(id); if (!df) return;
+        var dMap = {}; descIds(id).forEach(function (x) { dMap[x] = true; });
+        openConfirm('Delete "' + df.name + '"?', 'Deletes this folder and all nested sets & questions.', 'Delete', function () {
+          var rmQ = {}; state.questions.forEach(function (q) { if (dMap[q.folderId]) rmQ[q.id] = true; });
+          state.folders = state.folders.filter(function (f) { return !dMap[f.id]; });
+          state.sets = state.sets.filter(function (s) { return !dMap[s.folderId]; });
+          state.questions = state.questions.filter(function (q) { return !rmQ[q.id]; });
+          if (dMap[ui.curFolder]) ui.curFolder = null;
+          save(); render(); openSettingsModal(); toast('Folder deleted.', 'ok');
+        }, true);
+      } else if (a === 'rst-def') {
+        var def = defaultState();
+        def.folders.forEach(function (f) { if (!state.folders.some(function (x) { return x.id === f.id; })) state.folders.push(f); });
+        save(); render(); openSettingsModal(); toast('Default folders restored!', 'ok');
+      } else if (a === 'clr-smp') {
+        var rm = {}; state.questions.forEach(function (q) { if (q.isSample) rm[q.id] = true; });
+        state.questions = state.questions.filter(function (q) { return !q.isSample; });
+        state.sets = state.sets.map(function (s) { return Object.assign({}, s, { questionIds: s.questionIds.filter(function (q) { return !rm[q]; }) }); }).filter(function (s) { return s.questionIds.length; });
+        save(); render(); openSettingsModal(); toast('Sample Qs cleared.', 'ok');
+      } else if (a === 'clr-hist') {
+        openConfirm('Clear History?', 'Clears Analytics & History only. Questions stay safe.', 'Clear', function () {
+          state.history = []; state.wrongMap = {}; save(); render(); toast('History cleared.');
+        }, true);
+      } else if (a === 'rst-all') {
+        openConfirm('Reset Entire App?', 'Wipes all data back to default!', 'Reset', function () {
+          sDel(KEY); FALLBACK_KEYS.forEach(sDel); state = defaultState(); ui.curFolder = null;
+          save(); closeModal(); render(); toast('App reset.');
+        }, true);
+      } else if (a === 'ok-conf') {
+        var fn = ui.confirmFn; closeModal(); if (fn) fn();
+      } else if (a === 'close-m') {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('input', function (e) {
+      var id = e.target && e.target.id;
+      if (id === 'b-name') ui.setName = e.target.value;
+      else if (id === 'b-txt') { ui.bulkText = e.target.value; updateBulkPreview(); }
+      else if (id === 'b-size') ui.splitSize = Math.max(1, parseInt(e.target.value || '20', 10));
+      else if (id === 'p-top') { ui.prTopic = e.target.value; var o = document.getElementById('p-out'); if (o) o.textContent = masterPrompt(ui.prTopic, ui.prCount); }
+      else if (id === 'p-cnt') { ui.prCount = e.target.value; var o2 = document.getElementById('p-out'); if (o2) o2.textContent = masterPrompt(ui.prTopic, ui.prCount); }
+      else if (id === 'mp-min' && ui.mp) ui.mp.mins = Math.max(1, parseInt(e.target.value || '1', 10));
+      else if (id === 'q-rng') { ui.qCount = Number(e.target.value); render(); }
+      else if (id === 's-srch') { ui.setSearch = e.target.value; var mt = document.getElementById('m-tree'); if (mt) mt.innerHTML = buildManageTree(); }
+    });
+
+    document.addEventListener('change', function (e) {
+      var id = e.target && e.target.id;
+      if (id === 'add-tgt') { ui.addTarget = e.target.value; }
+      else if (id === 'b-split') { ui.splitOn = e.target.checked; render(); }
+      else if (id === 'q-src') { ui.qSource = e.target.value; render(); }
+      else if (id === 'd-flt') { ui.dFilter = e.target.value; render(); }
+      else if (id === 'w-flt') { ui.wFilter = e.target.value; render(); }
+      else if (id === 'ac-w') { state.settings.autoClearWrong = e.target.checked; save(); }
+      else if (id === 'mp-sq' && ui.mp) ui.mp.shufQ = e.target.checked;
+      else if (id === 'mp-so' && ui.mp) ui.mp.shufO = e.target.checked;
+      else if (id === 'f-bulk') {
+        var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+        var r = new FileReader();
+        r.onload = function () { ui.bulkFile = f.name; ui.bulkText = String(r.result || ''); render(); toast('Loaded ' + f.name, 'ok'); };
+        r.readAsText(f);
+      } else if (id === 'f-bkp') {
+        var bf = e.target.files && e.target.files[0]; e.target.value = ''; if (!bf) return;
+        var br = new FileReader();
+        br.onload = function () { previewBackup(String(br.result || '')); };
+        br.readAsText(bf);
+      }
+    });
+
+    document.addEventListener('submit', function (e) {
+      if (e.target && e.target.id === 'sq-form') {
+        e.preventDefault();
+        if (!ui.addTarget || !getF(ui.addTarget)) { toast('Select a target folder.', 'err'); return; }
+        var qId = uid('q');
+        state.questions.push({
+          id: qId, folderId: ui.addTarget, isSample: false,
+          year: (document.getElementById('sq-yr').value || '').trim(),
+          q_en: (document.getElementById('sq-qe').value || '').trim(),
+          q_hi: (document.getElementById('sq-qh').value || '').trim(),
+          options_en: [0, 1, 2, 3].map(function (i) { return (document.getElementById('sq-e' + i).value || '').trim(); }),
+          options_hi: [0, 1, 2, 3].map(function (i) { return (document.getElementById('sq-h' + i).value || '').trim(); }),
+          answer: Number(document.getElementById('sq-ans').value) || 0,
+          explanation_en: (document.getElementById('sq-ee').value || '').trim(),
+          explanation_hi: (document.getElementById('sq-eh').value || '').trim()
+        });
+        var f = getF(ui.addTarget), n = setsInFolder(ui.addTarget).length + 1;
+        state.sets.push({ id: uid('set'), folderId: ui.addTarget, name: (f ? f.name : 'Quiz') + ' ' + n + ' (1Q)', questionIds: [qId], createdAt: Date.now() });
+        save(); render(); toast('Question saved!', 'ok');
+      }
+    });
+
+    /* ===== INSTANT BOOT ===== */
+    render();
+  })();
+  </script>
+</body>
+</html>
