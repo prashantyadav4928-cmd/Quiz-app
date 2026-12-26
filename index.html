@@ -582,7 +582,8 @@
       grid: '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
       check: '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
       exit: '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>',
-      cloud: '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 18h10a4 4 0 00.9-7.9A5.5 5.5 0 007.2 8.2 4 4 0 007 18z"/></svg>'
+      cloud: '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 18h10a4 4 0 00.9-7.9A5.5 5.5 0 007.2 8.2 4 4 0 007 18z"/></svg>',
+      clear: '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l5-5M3 10l5 5"/></svg>'
     };
 
     /* ===== STORAGE (IndexedDB Primary + localStorage Legacy Migration) ===== */
@@ -2043,7 +2044,9 @@
         (!prac ? '<button type="button" class="btn btn-xs ' + (it.marked ? 'btn-soft' : 'btn-out') + '" data-action="mark-q">' + (it.marked ? 'Marked' : 'Mark') + '</button>' : '') +
         '<button type="button" class="ibtn ' + (isD ? 'active' : '') + '" style="width:30px;height:30px;" data-action="tog-d" data-id="' + esc(it.qId) + '" title="Bookmark Doubt">' + (isD ? ICO.bmF : ICO.bm) + '</button></div></div>' +
         '<div style="font-size:15.5px;font-weight:700;line-height:1.5;">' + bi(it.q_en, it.q_hi) + '</div></div>' +
-        '<div class="opt-grid">' + opts + '</div>' + expBox +
+        '<div class="opt-grid">' + opts + '</div>' +
+        (ans ? '<div class="rb" style="justify-content:flex-end;"><button type="button" class="btn btn-out btn-sm" data-action="clear-sel" title="Clear selected option">' + ICO.clear + '<span>Clear Selection</span></button></div>' : '') +
+        expBox +
         '<div class="row"><button type="button" class="btn btn-out" ' + (qz.cur === 0 ? 'disabled' : '') + ' data-action="mv-q" data-id="-1">← Prev</button>' +
         (qz.cur < qz.items.length - 1
           ? '<button type="button" class="btn btn-pri" style="flex:1;" data-action="mv-q" data-id="1">Next →</button>'
@@ -2547,6 +2550,10 @@
         var it = ui.quiz.items[ui.quiz.cur];
         if (ui.quiz.mode === 'practice' && it.selected !== null) return;
         it.selected = Number(id); render();
+      } else if (a === 'clear-sel') {
+        if (!ui.quiz) return;
+        var ci = ui.quiz.items[ui.quiz.cur];
+        if (ci.selected !== null) { ci.selected = null; render(); }
       } else if (a === 'mv-q') {
         if (!ui.quiz) return;
         var nx = ui.quiz.cur + Number(id);
@@ -2782,6 +2789,9 @@
         ui.quiz.cur++; render(); window.scrollTo(0, 0);
       } else if (e.key === 'ArrowLeft' && ui.quiz.cur > 0) {
         ui.quiz.cur--; render(); window.scrollTo(0, 0);
+      } else if ((e.key === 'Backspace' || e.key === 'Delete') && ui.quiz.items[ui.quiz.cur].selected !== null) {
+        e.preventDefault();
+        ui.quiz.items[ui.quiz.cur].selected = null; render();
       } else {
         var k = e.key.toLowerCase();
         var map = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
